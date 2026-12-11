@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Review · Predict, then Check — PHYS-282</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0a0f1a; color: #c0a880; font-family: 'Courier New', monospace; min-height: 100vh; }
+  .bar { padding: 11px 18px; border-bottom: 1px solid rgba(255,140,30,0.18); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .bar h1 { font-weight: normal; font-size: 13px; color: #ffa030; letter-spacing: 3px; text-transform: uppercase; }
+  .bar span { font-size: 11px; color: rgba(200,170,130,0.45); }
+  .col { max-width: 860px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 11px; }
+  .card { background: rgba(255,140,30,0.04); border: 1px solid rgba(255,140,30,0.15); border-radius: 3px; padding: 12px; }
+  .card.head { border-color: rgba(255,215,0,0.35); }
+  .sh { margin: 0 0 10px; font-size: 9px; color: #ffa030; letter-spacing: 2.5px; text-transform: uppercase; }
+  .sh .tag { color: rgba(200,165,110,0.5); letter-spacing: 1.5px; }
+  .note { font-size: 10.5px; line-height: 1.7; color: rgba(200,165,110,0.7); margin-top: 6px; }
+  .note b, .q b { color: #ffd700; font-weight: normal; }
+  .q { font-size: 11.5px; line-height: 1.75; color: rgba(220,190,140,0.9); margin-bottom: 8px; }
+  .opts label { display: block; font-size: 11px; margin: 3px 0; cursor: pointer; line-height: 1.5; }
+  .opts input { margin-right: 6px; accent-color: #ffa030; }
+  .numrow { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+  .numrow input { width: 220px; max-width: 70%; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,140,30,0.32); color: #ffd700; padding: 7px 9px; font-size: 13px; font-family: 'Courier New', monospace; border-radius: 2px; outline: none; }
+  .numrow input:focus { border-color: #ffa030; }
+  .unit { font-size: 11px; color: rgba(255,215,0,0.7); }
+  button { padding: 5px 9px; font-size: 10px; font-family: 'Courier New', monospace; letter-spacing: 0.8px; background: transparent; border: 1px solid rgba(255,140,30,0.35); color: #c09060; cursor: pointer; border-radius: 2px; }
+  button:hover { background: rgba(255,140,30,0.12); color: #ffa030; }
+  button.go { border-color: rgba(255,215,0,0.36); color: #ffd700; background: rgba(255,215,0,0.06); }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .fb { margin-top: 8px; padding: 8px 10px; font-size: 10.5px; line-height: 1.75; border-radius: 2px; display: none; }
+  .fb.ok { display: block; background: rgba(255,180,48,0.08); border: 1px solid rgba(255,180,48,0.3); color: #ffd27a; }
+  .fb.no { display: block; background: rgba(255,80,80,0.07); border: 1px solid rgba(255,80,80,0.3); color: #ff9a8a; }
+  .fb b { color: #fff0c0; font-weight: bold; }
+  .toc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .toc a { font-size: 9.5px; letter-spacing: 1px; color: #c09060; text-decoration: none; border: 1px solid rgba(255,140,30,0.25); padding: 3px 7px; border-radius: 2px; }
+  .toc a:hover { color: #ffa030; background: rgba(255,140,30,0.1); }
+  .score { font-size: 11px; color: #ffd700; letter-spacing: 1px; }
+  .foot { font-size: 9px; color: rgba(160,125,80,0.55); line-height: 1.8; padding: 0 2px 18px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>PHYS-282 · Final Review</h1>
+  <span>Predict, then check &nbsp;·&nbsp; Ē &amp; V &nbsp;·&nbsp; Gauss &nbsp;·&nbsp; circuits &nbsp;·&nbsp; B̄ &nbsp;·&nbsp; Ampère &nbsp;·&nbsp; Faraday &nbsp;·&nbsp; Matter &amp; Interactions</span>
+</div>
+<div class="col">
+  <div class="card head">
+    <p class="sh" style="color:#ffd700">00 · How this works</p>
+    <p class="note" style="margin-top:0">For every question, <b>commit to a prediction first</b> (jot it down with one sentence of reasoning), then press CHECK. You get the answer and a short explanation right away. Numerical answers: type a number in the units shown. Scientific notation works (3.2e-5, 3.2×10^-5). Answers within 2% count as right, and the sign matters. Press NEW NUMBERS on a question to practice it again with different values.</p>
+    <p class="note">Your numbers are version <b id="seed"></b>. To get this exact set again (for example, to ask about a question in office hours), add <b id="seedq"></b> to the end of the page address.</p>
+    <div class="btns">
+      <button class="go" id="newAll">↻ NEW NUMBERS FOR EVERY QUESTION</button>
+      <span class="score" id="score" style="align-self:center;margin-left:8px"></span>
+    </div>
+    <div class="toc" id="toc"></div>
+  </div>
+  <div id="quiz" style="display:flex;flex-direction:column;gap:11px"></div>
+  <div class="foot">Constants: 1/4πε₀ = 8.99 × 10⁹ N·m²/C² · ε₀ = 8.85 × 10⁻¹² C²/(N·m²) · μ₀/4π = 1 × 10⁻⁷ T·m/A · e = 1.602 × 10⁻¹⁹ C · m<sub>p</sub> = 1.673 × 10⁻²⁷ kg. Conventions follow Matter &amp; Interactions: r̄ points from source to observation location, ΔV = −∫Ē·dl̄, Φ<sub>el</sub> = ∮Ē·n̂ dA = Σq<sub>inside</sub>/ε₀, ∮B̄·dl̄ = μ₀ΣI<sub>inside</sub>, emf = −dΦ<sub>mag</sub>/dt. Companion pages: Gauss's law lab, Ampère's law lab, electric dipole lab.</div>
+</div>
+
+<script>
+"use strict";
+// ── Constants ────────────────────────────────────────────────────────────────
+const K = 8.99e9;            // 1/(4πε0), N·m²/C²
+const EPS0 = 8.85e-12;       // C²/(N·m²)
+const MU0_4PI = 1e-7;        // T·m/A
+const MU0 = 4 * Math.PI * 1e-7;
+const E_CH = 1.602e-19;      // C
+const M_P = 1.673e-27;       // kg
+const TOL = 0.02;            // 2% relative tolerance for numerical answers
+
+// ── Seeded random numbers (so a version number reproduces a question set) ──
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function makeR(rng) {
+  return {
+    int: (a, b) => a + Math.floor(rng() * (b - a + 1)),
+    step: (a, b, s) => +(a + s * Math.floor(rng() * (Math.round((b - a) / s) + 1))).toFixed(6),
+    pick: arr => arr[Math.floor(rng() * arr.length)],
+    sign: () => (rng() < 0.5 ? -1 : 1),
+    shuffle: arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+  };
+}
+
+// ── Formatting & parsing ─────────────────────────────────────────────────────
+function sci(v, d = 2) {
+  if (!isFinite(v)) return "—";
+  if (v === 0) return "0";
+  const e = Math.floor(Math.log10(Math.abs(v)));
+  if (e >= -1 && e <= 3) return (v < 0 ? "−" : "") + Math.abs(v).toFixed(Math.max(0, d - e));
+  const m = v / 10 ** e;
+  return (m < 0 ? "−" : "") + Math.abs(m).toFixed(d) + "×10" + String(e).split("").map(ch => "⁰¹²³⁴⁵⁶⁷⁸⁹"["0123456789".indexOf(ch)] || "⁻").join("");
+}
+const fm = (v, d = 2) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+const sg = n => (n > 0 ? "+" : "−") + Math.abs(n);
+
+// Accepts 0.0032, 3.2e-3, 3.2E-3, 3.2×10^-3, 3.2x10^-3, 3.2*10^(-3), 3.2 × 10⁻³, −3.2e-3
+function parseNum(s) {
+  if (s == null) return NaN;
+  const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  let t = String(s).trim().replace(/[\u2212\u2013\u2014]/g, "-").replace(/,/g, "").replace(/\s+/g, "");
+  t = t.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, m => "^" + [...m].map(c => (c === "⁻" ? "-" : c === "⁺" ? "+" : SUP.indexOf(c))).join(""));
+  t = t.replace(/\^\^/g, "^");
+  t = t.replace(/[x×*·]10\^?\(?([+-]?\d+)\)?$/i, "e$1");
+  if (/^10\^\(?[+-]?\d+\)?$/.test(t)) t = t.replace(/^10\^\(?([+-]?\d+)\)?$/, "1e$1");
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t)) return NaN;
+  return parseFloat(t);
+}
+
+// Grade a numerical prediction against the key
+function grade(u, a, tol = TOL) {
+  if (Math.abs(u - a) <= tol * Math.abs(a)) return { ok: true, hint: "" };
+  if (Math.abs(u + a) <= tol * Math.abs(a)) return { ok: false, hint: "Your magnitude is right, but the <b>sign is flipped</b>. " };
+  const ratio = Math.abs(u / a);
+  if (ratio > 0) {
+    const k = Math.round(Math.log10(ratio));
+    if (k !== 0 && Math.abs(ratio / 10 ** k - 1) <= tol)
+      return { ok: false, hint: `You are off by a factor of 10${k > 0 ? "" : "⁻"}${String(Math.abs(k)).split("").map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+c]).join("")}${Math.sign(u) !== Math.sign(a) ? " and the sign is flipped" : ""}. Check unit conversions (cm → m, mm → m, nC → C, T → μT). ` };
+  }
+  return { ok: false, hint: "" };
+}
+
+// ── Vector helpers ───────────────────────────────────────────────────────────
+const DIRS = { "+x": [1, 0, 0], "−x": [-1, 0, 0], "+y": [0, 1, 0], "−y": [0, -1, 0], "+z": [0, 0, 1], "−z": [0, 0, -1] };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+function dirName(v) {
+  for (const [k, u] of Object.entries(DIRS))
+    if (u[0] === Math.sign(v[0]) && u[1] === Math.sign(v[1]) && u[2] === Math.sign(v[2])) return k;
+  return null;
+}
+const vecStr = (d, mag) => "⟨" + DIRS[d].map(c => (c === 0 ? "0" : (c < 0 ? "−" : "") + mag)).join(", ") + "⟩";
+
+// Ampère check: numerically add up B·dl around a circle (radius R, centre origin)
+// wires: [{x, y, I}] in metres and amps, I > 0 = out of page
+function ampereLoop(wires, R, N = 720) {
+  let sum = 0, minB = Infinity;
+  for (let i = 0; i < N; i++) {
+    const t0 = 2 * Math.PI * i / N, t1 = 2 * Math.PI * (i + 1) / N, tm = (t0 + t1) / 2;
+    const px = R * Math.cos(tm), py = R * Math.sin(tm);
+    let Bx = 0, By = 0;
+    for (const w of wires) {
+      const dx = px - w.x, dy = py - w.y, r2 = dx * dx + dy * dy;
+      Bx += 2 * MU0_4PI * w.I * (-dy) / r2;
+      By += 2 * MU0_4PI * w.I * dx / r2;
+    }
+    minB = Math.min(minB, Math.hypot(Bx, By));
+    sum += Bx * (R * Math.cos(t1) - R * Math.cos(t0)) + By * (R * Math.sin(t1) - R * Math.sin(t0));
+  }
+  return { sum, minB };
+}
+
+// ── Question bank ────────────────────────────────────────────────────────────
+// Each gen(r) returns { type: "num" | "mc", html, ... , explain() }.
+// num: answer (in the displayed unit), unit.   mc: options [{k, t}], correct (key).
+const QUESTIONS = [
+  { topic: "Electric field", tag: "point charge", random: true, gen(r) {
+    const qn = r.sign() * r.int(1, 9);
+    let x, y;
+    do { x = r.step(-0.30, 0.30, 0.05); y = r.step(-0.30, 0.30, 0.05); } while (x === 0 || y === 0);
+    const q = qn * 1e-9, rm = Math.hypot(x, y);
+    const Ex = K * q * x / rm ** 3, Ey = K * q * y / rm ** 3;
+    return { type: "num", unit: "N/C", answer: Ex,
+      html: `A point charge q = ${sg(qn)} nC sits at the origin. What is the <b>x component</b> of its electric field at the location ⟨${fm(x)}, ${fm(y)}, 0⟩ m?`,
+      explain: () => `r̄ = (observation) − (source) = ⟨${fm(x)}, ${fm(y)}, 0⟩ m, so |r̄| = ${sci(rm, 3)} m and r̂ = ⟨${fm(x / rm, 3)}, ${fm(y / rm, 3)}, 0⟩. ` +
+        `Ē = (1/4πε₀)·q/|r̄|²·r̂ = ⟨${sci(Ex)}, ${sci(Ey)}, 0⟩ N/C, so <b>E<sub>x</sub> = ${sci(Ex)} N/C</b>. ` +
+        (qn > 0 ? "The charge is positive, so Ē points away from it; " : "The charge is negative, so Ē points toward it; ") +
+        `that is what sets the sign of E<sub>x</sub>.` };
+  } },
+
+  { topic: "Electric field", tag: "polarization", random: true, gen(r) {
+    const n = r.pick([2, 3]), qs = r.sign();
+    const opts = [
+      { k: "a", t: `1/${n} as large` }, { k: "b", t: `1/${n ** 2} as large` }, { k: "c", t: `1/${n ** 3} as large` },
+      { k: "d", t: `1/${n ** 5} as large` }, { k: "e", t: "Zero both times: a neutral atom feels no electric force" },
+    ];
+    return { type: "mc", options: r.shuffle(opts), correct: "d",
+      html: `A neutral atom is a distance r from a point charge ${qs > 0 ? "+Q" : "−Q"}. The atom is moved to a distance ${n}r. Compared with before, the magnitude of the force the point charge exerts on the atom is…`,
+      explain: () => `The answer is <b>1/${n ** 5} as large</b>. The charge polarizes the atom: the induced dipole moment is p = αE, and E from the point charge ∝ 1/r², so p ∝ 1/r². ` +
+        `The field of a dipole back at the point charge ∝ p/r³ ∝ 1/r⁵, and by the reciprocity of forces the force on the atom is the same size. ` +
+        `So multiplying r by ${n} divides the force by ${n}⁵ = ${n ** 5}. It is attractive either way: the atom's near side is always the opposite sign of ${qs > 0 ? "+Q" : "−Q"}.` };
+  } },
+
+  { topic: "Electric potential", tag: "ΔV = −∫Ē·dl̄", random: true, gen(r) {
+    const E0 = r.sign() * r.step(200, 900, 50);
+    let x1, y1, x2, y2;
+    do { x1 = 2 * r.int(-8, 8); y1 = 2 * r.int(-8, 8); x2 = 2 * r.int(-8, 8); y2 = 2 * r.int(-8, 8); } while (x1 === x2 || y1 === y2);
+    const dx = (x2 - x1) / 100, ans = -E0 * dx;
+    return { type: "num", unit: "V", answer: ans,
+      html: `In a region the electric field is uniform: Ē = ⟨${fm(E0, 0)}, 0, 0⟩ V/m. What is the potential difference V<sub>B</sub> − V<sub>A</sub> between location A = ⟨${x1}, ${y1}, 0⟩ cm and location B = ⟨${x2}, ${y2}, 0⟩ cm?`,
+      explain: () => `ΔV = −(E<sub>x</sub>Δx + E<sub>y</sub>Δy + E<sub>z</sub>Δz) = −(${fm(E0, 0)} V/m)(${fm(dx, 2)} m) − 0 − 0 = <b>${sci(ans)} V</b>. ` +
+        `The ${Math.abs(y2 - y1)} cm you move in y contributes nothing, because that part of the path is perpendicular to Ē. ` +
+        (ans < 0 ? "Your path has a component along Ē, and moving along Ē lowers the potential." : "Your path has a component against Ē, and moving against Ē raises the potential.") };
+  } },
+
+  { topic: "Electric potential", tag: "energy principle", random: true, gen(r) {
+    const V0 = r.step(500, 5000, 100);
+    const KE = E_CH * V0, v = Math.sqrt(2 * KE / M_P);
+    return { type: "num", unit: "m/s", answer: v,
+      html: `A proton starts at rest and travels through a region where the potential difference along its path is V<sub>f</sub> − V<sub>i</sub> = −${V0} V. How fast is it moving at the end?`,
+      explain: () => `Energy principle for the proton: ΔK + ΔU = 0, with ΔU = qΔV = (+1.602×10⁻¹⁹ C)(−${V0} V) = −${sci(KE)} J. ` +
+        `So K<sub>f</sub> = ${sci(KE)} J and v = √(2K/m) = <b>${sci(v)} m/s</b>. That is ${(v / 3e8 * 100).toFixed(2)}% of c, so K ≈ ½mv² is fine. ` +
+        `A positive charge speeds up when it moves to lower potential.` };
+  } },
+
+  { topic: "Gauss's law", tag: "flux", random: true, gen(r) {
+    let q1, q2;
+    do { q1 = r.sign() * r.int(1, 9); q2 = r.sign() * r.int(1, 9); } while (q1 + q2 === 0);
+    const q3 = r.sign() * r.int(1, 9);
+    const ans = (q1 + q2) * 1e-9 / EPS0;
+    return { type: "num", unit: "N·m²/C", answer: ans,
+      html: `Point charges q₁ = ${sg(q1)} nC and q₂ = ${sg(q2)} nC are inside a closed cardboard box. A third charge, q₃ = ${sg(q3)} nC, sits just outside the box. What is the net electric flux Φ<sub>el</sub> through the surface of the box? (Positive means net flux outward.)`,
+      explain: () => `Gauss's law: Φ<sub>el</sub> = Σq<sub>inside</sub>/ε₀ = (${sg(q1)} ${q2 > 0 ? "+" : "−"} ${Math.abs(q2)}) nC / ε₀ = (${sg(q1 + q2)}×10⁻⁹ C)/(8.85×10⁻¹² C²/(N·m²)) = <b>${sci(ans)} N·m²/C</b>. ` +
+        `q₃ changes Ē all over the box's surface, but every bit of its flux that enters the box also leaves, so it adds zero net flux.` };
+  } },
+
+  { topic: "Gauss's law", tag: "concept", random: false, gen(r) {
+    const opts = [
+      { k: "a", t: "Ē = 0 at every point on the surface" },
+      { k: "b", t: "There are no charges anywhere near the surface" },
+      { k: "c", t: "The net charge inside the surface is zero" },
+      { k: "d", t: "Ē is parallel to the surface (no perpendicular part) everywhere" },
+    ];
+    return { type: "mc", options: r.shuffle(opts), correct: "c",
+      html: `The net electric flux through a closed surface is zero. Which statement <b>must</b> be true?`,
+      explain: () => `The answer is <b>the net charge inside is zero</b>. That is all Gauss's law tells you. ` +
+        `Counter-example to the others: put a single point charge just outside the surface. Ē is nonzero and crosses the surface (into it on one side, out of it on the other), yet the inward and outward flux cancel. ` +
+        `Try it in the Gauss's law lab: drag the surface so the charge sits just outside, and the result stays 0 even though the arrows on the surface are big.` };
+  } },
+
+  { topic: "Gauss's law", tag: "line of charge", random: true, gen(r) {
+    const ln = r.sign() * r.int(1, 9), d = r.step(0.02, 0.20, 0.01);
+    const ans = 2 * K * Math.abs(ln) * 1e-9 / d;
+    return { type: "num", unit: "N/C", answer: ans,
+      html: `A very long, straight, thin rod carries uniform charge per unit length λ = ${sg(ln)} nC/m. Use Gauss's law to find the <b>magnitude</b> of the electric field ${fm(d * 100, 0)} cm from the rod (far from its ends).`,
+      explain: () => `Choose a Gaussian cylinder of radius r = ${fm(d, 2)} m and length L around the rod. By symmetry Ē is radial with the same size on the curved side, and there is no flux through the flat ends. ` +
+        `E(2πrL) = λL/ε₀, so E = λ/(2πε₀r) = 2(1/4πε₀)λ/r = 2(8.99×10⁹)(${Math.abs(ln)}×10⁻⁹)/${fm(d, 2)} = <b>${sci(ans)} N/C</b>, pointing ${ln > 0 ? "away from" : "toward"} the rod. ` +
+        `Note the 1/r (not 1/r²) fall-off, the same pattern you see with the line charges in the Gauss's law lab.` };
+  } },
+
+  { topic: "Circuits", tag: "node rule · E in wires", random: true, gen(r) {
+    const dK = r.step(1.0, 2.0, 0.2);
+    let dN; do { dN = r.step(0.3, 0.8, 0.1); } while (dN >= dK);
+    const E1 = r.step(0.010, 0.050, 0.005);
+    const ans = E1 * (dK / dN) ** 2;
+    return { type: "num", unit: "V/m", answer: ans,
+      html: `In a steady-state circuit, a thick copper wire (diameter ${fm(dK, 1)} mm) is connected in series with a thin copper wire (diameter ${fm(dN, 1)} mm). The electric field inside the thick wire is ${fm(E1, 3)} V/m. What is the magnitude of the electric field inside the thin wire?`,
+      explain: () => `In steady state, the node rule says the electron current i is the same in both wires (they are in series). ` +
+        `i = nAuE, and n and u are the same (same metal), so E ∝ 1/A ∝ 1/d². E<sub>thin</sub> = E<sub>thick</sub>(d<sub>thick</sub>/d<sub>thin</sub>)² = ${fm(E1, 3)} × (${fm(dK, 1)}/${fm(dN, 1)})² = <b>${sci(ans)} V/m</b>. ` +
+        `Surface charge piles up at the junction to make the field bigger in the thin wire, so the same number of electrons per second can get through a smaller cross-section.` };
+  } },
+
+  { topic: "Circuits", tag: "loop rule · internal resistance", random: true, gen(r) {
+    const emf = r.pick([1.5, 3, 6, 9, 12]), ri = r.step(0.1, 1.0, 0.1), R = r.int(2, 20);
+    const I = emf / (R + ri), ans = emf - I * ri;
+    return { type: "num", unit: "V", answer: ans,
+      html: `A battery with emf ${emf} V and internal resistance ${fm(ri, 1)} Ω is connected to a single ${R} Ω resistor. What does a voltmeter connected across the battery's terminals read?`,
+      explain: () => `Loop rule: emf − Ir<sub>int</sub> − IR = 0, so I = emf/(R + r<sub>int</sub>) = ${emf}/(${R} + ${fm(ri, 1)}) = ${sci(I, 3)} A. ` +
+        `Terminal voltage = emf − Ir<sub>int</sub> = ${emf} − (${sci(I, 3)})(${fm(ri, 1)}) = <b>${sci(ans, 3)} V</b>, the same as |ΔV| across the resistor (IR). ` +
+        `It is less than the emf because some of the battery's push is used inside the battery itself.` };
+  } },
+
+  { topic: "Circuits", tag: "bulbs", random: true, gen(r) {
+    const par = r.pick([true, false]);
+    const opts = [
+      { k: "a", t: "Same brightness; current from the battery doubles" },
+      { k: "b", t: "Dimmer; current from the battery is cut in half" },
+      { k: "c", t: "Same brightness; current from the battery is unchanged" },
+      { k: "d", t: "Brighter; current from the battery doubles" },
+      { k: "e", t: "Dimmer; current from the battery is unchanged" },
+    ];
+    return { type: "mc", options: r.shuffle(opts), correct: par ? "a" : "b",
+      html: `A circuit has an ideal battery (no internal resistance) and one light bulb. A second, identical bulb is added <b>in ${par ? "parallel with" : "series with"}</b> the first. Treat each bulb as a resistor with fixed resistance. What happens to the first bulb's brightness and to the current from the battery?`,
+      explain: () => par
+        ? `The answer is <b>same brightness; battery current doubles</b>. Each bulb in parallel connects directly across the battery, so each still has the full emf across it and carries the same current as before. The node rule at the junction says the battery now supplies both bulbs' currents: twice as much.`
+        : `The answer is <b>dimmer; battery current is cut in half</b>. In series, the loop rule splits the emf between the two identical bulbs, so each gets half the voltage. With the resistance doubled, the current (the same through both bulbs and the battery) is halved, and each bulb's power I²R drops to ¼ of what the single bulb had.` };
+  } },
+
+  { topic: "Magnetic field", tag: "long straight wire", random: true, gen(r) {
+    const I = r.int(1, 20), d = r.step(0.5, 10, 0.5);
+    const ans = 2 * MU0_4PI * I / (d / 100) * 1e6;
+    return { type: "num", unit: "μT", answer: ans,
+      html: `A long straight wire carries a conventional current of ${I} A. What is the magnitude of the magnetic field ${fm(d, 1)} cm from the wire (far from its ends)?`,
+      explain: () => `Integrating the Biot-Savart law along a long wire gives B = (μ₀/4π)(2I/r) = (1×10⁻⁷)(2)(${I})/(${fm(d / 100, 3)} m) = ${sci(ans * 1e-6)} T = <b>${sci(ans, 3)} μT</b>. ` +
+        `Direction: point your right thumb along I and your fingers curl the way B̄ circles the wire. Ampère's law gives the same result with a circular path: B(2πr) = μ₀I.` };
+  } },
+
+  { topic: "Magnetic force", tag: "q v̄ × B̄", random: true, gen(r) {
+    const prot = r.pick([true, false]);
+    const vd = r.pick(["+x", "−x", "+y", "−y"]), bd = r.pick(["+z", "−z"]);
+    const vm = r.int(1, 9), bm = r.step(0.1, 0.9, 0.1);
+    const vxb = cross(DIRS[vd], DIRS[bd]);
+    const F = dirName(prot ? vxb : vxb.map(c => -c));
+    const keys = Object.keys(DIRS);
+    const opts = keys.map(k => ({ k, t: `Toward ${k}` }));
+    const Fm = E_CH * vm * 1e5 * bm;
+    return { type: "mc", options: opts, correct: F,
+      html: `${prot ? "A proton" : "An electron"} moves with velocity v̄ = ${vecStr(vd, `${vm}×10⁵`)} m/s through a uniform magnetic field B̄ = ${vecStr(bd, fm(bm, 1))} T. Which way does the magnetic force on it point?`,
+      explain: () => `F̄ = q v̄ × B̄. The direction of v̄ × B̄ is (${vd}) × (${bd}) = ${dirName(vxb)}. ` +
+        (prot ? "A proton's charge is positive, so F̄ points the same way: " : "An electron's charge is negative, which flips the direction: ") +
+        `<b>toward ${F}</b>. Magnitude: |q|vB = (1.602×10⁻¹⁹ C)(${vm}×10⁵ m/s)(${fm(bm, 1)} T) = ${sci(Fm)} N. ` +
+        `F̄ is always perpendicular to both v̄ and B̄, so it can never be along ±z here.` };
+  } },
+
+  { topic: "Ampère's law", tag: "inside a thick wire", random: true, gen(r) {
+    const R = r.int(2, 6), I = r.step(5, 50, 5), f = r.pick([0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]);
+    const rr = +(R * f).toFixed(2);
+    const ans = 2 * MU0_4PI * I * (rr * 1e-3) / (R * 1e-3) ** 2 * 1e6;
+    return { type: "num", unit: "μT", answer: ans,
+      html: `A long, solid cylindrical wire of radius ${R} mm carries ${I} A, spread uniformly over its cross-section. What is the magnitude of the magnetic field at ${fm(rr, 2)} mm from the axis (inside the wire)?`,
+      explain: () => `Use an Ampère path: a circle of radius r = ${fm(rr, 2)} mm, centred on the axis. It encloses only the fraction (r/R)² = ${fm(f * f, 2)} of the current. ` +
+        `B(2πr) = μ₀I(r²/R²), so B = μ₀Ir/(2πR²) = 2(10⁻⁷)(${I})(${fm(rr * 1e-3, 5)})/(${fm(R * 1e-3, 3)})² = <b>${sci(ans, 3)} μT</b>. ` +
+        `Inside, B grows in proportion to r; outside, it falls off as 1/r.` };
+  } },
+
+  { topic: "Ampère's law", tag: "concept", random: true, gen(r) {
+    const same = r.pick([true, false]), I = r.int(2, 10);
+    const wires = [{ x: -0.01, y: 0, I }, { x: 0.01, y: 0, I: same ? I : -I }];
+    const res = ampereLoop(wires, 0.03);
+    const opts = [
+      { k: "a", t: "∮B̄·dl̄ = 0, and B̄ = 0 everywhere on the path" },
+      { k: "b", t: "∮B̄·dl̄ = 0, but B̄ is not zero on the path" },
+      { k: "c", t: "∮B̄·dl̄ = 2μ₀I, and B̄ is not zero on the path" },
+      { k: "d", t: "∮B̄·dl̄ = 2μ₀I, and B̄ = 0 everywhere on the path" },
+      { k: "e", t: "Ampère's law doesn't apply: there is not enough symmetry" },
+    ];
+    return { type: "mc", options: r.shuffle(opts), correct: same ? "c" : "b",
+      html: `Two long straight wires pierce the page at x = −1 cm and x = +1 cm. Each carries current I = ${I} A. The left one carries current out of the page; the right one carries current <b>${same ? "out of" : "into"}</b> the page. For a circular path of radius 3 cm centred between them, which is true?`,
+      explain: () => `The answer is <b>${same ? "∮B̄·dl̄ = 2μ₀I, and B̄ is not zero" : "∮B̄·dl̄ = 0, but B̄ is not zero"}</b>. ` +
+        `Ampère's law always holds: ∮B̄·dl̄ = μ₀ΣI<sub>inside</sub> = μ₀(I ${same ? "+" : "−"} I)${same ? " = 2μ₀I" : " = 0"}. ` +
+        `This page added up B̄·dl̄ in 720 steps around the path: ∮B̄·dl̄ = ${fm(res.sum / (MU0 * I), 3)} μ₀I, and the smallest |B̄| anywhere on the path is ${sci(res.minB * 1e6)} μT, not zero. ` +
+        `Lack of symmetry only stops you from using the law to <i>solve for</i> B; it does not make the law false. Compare the "Two Wires" settings in the Ampère's law lab.` };
+  } },
+
+  { topic: "Faraday's law", tag: "induced current", random: true, gen(r) {
+    const L = r.int(5, 20), Rr = r.step(0.5, 5, 0.5), dt = r.step(0.1, 2.0, 0.1);
+    let B1, B2; do { B1 = r.step(0.10, 0.90, 0.05); B2 = r.step(0.10, 0.90, 0.05); } while (B1 === B2);
+    const A = (L / 100) ** 2, emf = A * Math.abs(B2 - B1) / dt, ans = emf / Rr * 1000;
+    return { type: "num", unit: "mA", answer: ans,
+      html: `A square wire loop, ${L} cm on a side, with resistance ${fm(Rr, 1)} Ω, lies flat in a uniform magnetic field perpendicular to the loop. The field changes steadily from ${fm(B1, 2)} T to ${fm(B2, 2)} T in ${fm(dt, 1)} s. What is the magnitude of the induced current in the loop?`,
+      explain: () => `Φ<sub>mag</sub> = BA with A = (${fm(L / 100, 2)} m)² = ${sci(A)} m². |emf| = |dΦ<sub>mag</sub>/dt| = A|ΔB|/Δt = (${sci(A)})(${fm(Math.abs(B2 - B1), 2)})/(${fm(dt, 1)}) = ${sci(emf)} V. ` +
+        `I = |emf|/R = ${sci(emf)}/${fm(Rr, 1)} = ${sci(ans / 1000)} A = <b>${sci(ans, 3)} mA</b>. ` +
+        `The changing B̄ makes a curly (non-Coulomb) electric field E<sub>NC</sub> around the loop, and that field drives the current.` };
+  } },
+
+  { topic: "Faraday's law", tag: "Lenz's rule", random: true, gen(r) {
+    const north = r.pick([true, false]), toward = r.pick([true, false]);
+    const s = (north ? 1 : -1) * (toward ? 1 : -1);
+    const opts = [
+      { k: "cw", t: "Clockwise" }, { k: "ccw", t: "Counterclockwise" },
+      { k: "none", t: "No current: the magnet never touches the loop" },
+    ];
+    const pole = north ? "north" : "south";
+    return { type: "mc", options: opts, correct: s > 0 ? "ccw" : "cw",
+      html: `A bar magnet lies on the axis of a wire loop with its <b>${pole}</b> pole facing the loop. The magnet is <b>${toward ? "pushed toward" : "pulled away from"}</b> the loop. Looking at the loop from the magnet's side, which way does the induced conventional current go around?`,
+      explain: () => `The answer is <b>${s > 0 ? "counterclockwise" : "clockwise"}</b>. ` +
+        `Near a ${pole} pole, B̄ points ${north ? "out of the pole, so at the loop it points away from you" : "into the pole, so at the loop it points toward you"}. ` +
+        `${toward ? "Moving the magnet closer makes that flux bigger" : "Moving the magnet away makes that flux smaller"}. ` +
+        `The induced current makes its own B̄ that opposes the change, so inside the loop the induced B̄ points ${s > 0 ? "toward you" : "away from you"}. ` +
+        `Right-hand rule: a current whose B̄ points toward you circulates counterclockwise as you look at it, and one whose B̄ points away circulates clockwise.` };
+  } },
+];
+
+// Build question i for a given base seed and version (pure: used by the page and by tests)
+function build(i, seed, ver) {
+  const rng = mulberry32((seed * 7919 + i * 104729 + ver * 15485863) >>> 0);
+  return QUESTIONS[i].gen(makeR(rng));
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { QUESTIONS, build, parseNum, grade, sci, cross, dirName, ampereLoop, K, EPS0, MU0, MU0_4PI, E_CH, M_P };
+}
+
+// ── UI (browser only) ────────────────────────────────────────────────────────
+if (typeof document !== "undefined") {
+  const $ = id => document.getElementById(id);
+  const fromUrl = parseInt(new URLSearchParams(location.search).get("seed"), 10);
+  let seed = fromUrl > 0 ? fromUrl : 1 + Math.floor(Math.random() * 99999);
+  const st = QUESTIONS.map(() => ({ ver: 0, inst: null, tried: false, firstOk: false }));
+
+  const num2 = i => String(i + 1).padStart(2, "0");
+
+  function cardHtml(i) {
+    const q = QUESTIONS[i], inst = st[i].inst;
+    const body = inst.type === "mc"
+      ? `<div class="opts">${inst.options.map(o => `<label><input type="radio" name="a${i}" value="${o.k}"> ${o.t}</label>`).join("")}</div>`
+      : `<div class="numrow"><input type="text" id="in${i}" data-i="${i}" placeholder="your prediction…" autocomplete="off" inputmode="decimal"><span class="unit">${inst.unit}</span></div>`;
+    return `<p class="sh">${num2(i)} · ${q.topic} <span class="tag">· ${q.tag}</span></p>
+      <p class="q">${inst.html}</p>${body}
+      <div class="btns"><button class="go" data-act="check" data-i="${i}">▶ CHECK</button>${q.random ? `<button data-act="new" data-i="${i}">↻ NEW NUMBERS</button>` : ""}</div>
+      <div class="fb" id="f${i}"></div>`;
+  }
+
+  function renderCard(i) {
+    st[i].inst = build(i, seed, st[i].ver);
+    st[i].tried = false; st[i].firstOk = false;
+    let el = $("Q" + i);
+    if (!el) { el = document.createElement("div"); el.className = "card"; el.id = "Q" + i; $("quiz").appendChild(el); }
+    el.innerHTML = cardHtml(i);
+  }
+
+  function renderAll() {
+    st.forEach(s => { s.ver = 0; });
+    QUESTIONS.forEach((_, i) => renderCard(i));
+    $("seed").textContent = "#" + seed;
+    $("seedq").textContent = "?seed=" + seed;
+    updateScore();
+  }
+
+  function updateScore() {
+    const tried = st.filter(s => s.tried).length, ok = st.filter(s => s.tried && s.firstOk).length;
+    $("score").textContent = `FIRST-TRY CORRECT: ${ok} / ${tried} CHECKED · ${QUESTIONS.length} QUESTIONS`;
+  }
+
+  function feedback(i, ok, html) { const fb = $("f" + i); fb.className = "fb " + (ok ? "ok" : "no"); fb.innerHTML = html; }
+
+  function check(i) {
+    const s = st[i], inst = s.inst;
+    let ok, hint = "";
+    if (inst.type === "mc") {
+      const el = document.querySelector(`input[name=a${i}]:checked`);
+      if (!el) return feedback(i, false, "Make a prediction first.");
+      ok = el.value === inst.correct;
+    } else {
+      const raw = $("in" + i).value;
+      if (!raw.trim()) return feedback(i, false, "Make a prediction first.");
+      const u = parseNum(raw);
+      if (!isFinite(u)) return feedback(i, false, "I couldn't read that as a number. Try a form like 0.0032, 3.2e-3, or 3.2×10^-3.");
+      const g = grade(u, inst.answer); ok = g.ok; hint = g.hint;
+    }
+    if (!s.tried) { s.tried = true; s.firstOk = ok; updateScore(); }
+    feedback(i, ok, (ok ? "✓ Right. " : "✗ Not quite. ") + hint + inst.explain());
+  }
+
+  $("quiz").addEventListener("click", e => {
+    const b = e.target.closest("button[data-act]");
+    if (!b) return;
+    const i = +b.dataset.i;
+    if (b.dataset.act === "check") check(i);
+    else { st[i].ver++; const v = st[i].ver; renderCard(i); st[i].ver = v; updateScore(); }
+  });
+  $("quiz").addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.matches("input[type=text]")) check(+e.target.dataset.i);
+  });
+  $("newAll").addEventListener("click", () => {
+    seed = 1 + Math.floor(Math.random() * 99999);
+    renderAll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  $("toc").innerHTML = QUESTIONS.map((q, i) => `<a href="#Q${i}">${num2(i)} ${q.topic}</a>`).join("");
+  renderAll();
+}
+</script>
+</body>
+</html>
