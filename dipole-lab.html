@@ -6,7 +6,7 @@
 <title>Electric Dipole · Interactive Lab — PHYS-282</title>
 <style>
   /* Palette from pedagogy-accessible.sty (M. Patterson), WCAG 2.1 AA. Ratios are listed in the PR. */
-  :root { --paper:#FFFFFF; --ink:#16202B; --accent:#1F4E9C; --accent-dk:#163A75; --teal:#0F6E63; --red:#A32020; --grey:#5A6570; --gridline:#7A8691; --tintblue:#EEF3FA; --tintteal:#E9F3F1; --tintred:#FBEDED; }
+  :root { --paper:#FFFFFF; --ink:#16202B; --accent:#1F4E9C; --accent-dk:#163A75; --teal:#0F6E63; --red:#A32020; --grey:#5A6570; --gridline:#7A8691; --tintblue:#EEF3FA; --tintteal:#E9F3F1; --tintred:#FBEDED; --efield:#B85C00; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--paper); color: var(--ink); font-family: "Fira Sans", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.55; min-height: 100vh; }
   a { color: var(--accent); text-decoration: underline; }
@@ -49,7 +49,7 @@
   .fb.no .verdict { color: var(--red); }
   .fb b { color: var(--ink); }
   .legend { font-size: 0.85rem; color: var(--ink); margin-top: 8px; line-height: 1.7; max-width: 460px; }
-  .k-red { color: var(--red); font-weight: 700; } .k-blue { color: var(--accent); font-weight: 700; } .k-grey { color: var(--grey); font-weight: 700; } .k-ink { color: var(--ink); font-weight: 700; }
+  .k-red { color: var(--red); font-weight: 700; } .k-blue { color: var(--accent); font-weight: 700; } .k-grey { color: var(--grey); font-weight: 700; } .k-ink { color: var(--ink); font-weight: 700; } .k-E { color: var(--efield); font-weight: 700; }
   .foot { font-size: 0.82rem; color: var(--grey); line-height: 1.7; padding: 0 2px 18px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
@@ -63,7 +63,7 @@
   <div class="left">
     <canvas id="field" width="460" height="460" role="img" aria-label="Dipole field map. The positive charge is above the negative charge on the vertical axis. Arrows at the observation point show the field from each charge and the net field; their values are listed in the table under 02 · Field at the Observation Point."></canvas>
     <p class="hint">Click or drag to move the observation point (ringed). Each arrow is labelled on the canvas:
-      <span class="k-red">E+</span> from +q (red, solid) · <span class="k-blue">E−</span> from −q (blue, dashed) · <span class="k-ink">Enet</span> (black, thick). Grid lines every 2 cm, tick marks every 1 cm.<br>
+      <span class="k-E">➔</span> All electric-field arrows are orange (Matter &amp; Interactions color code): <span class="k-ink">E+</span> from +q and <span class="k-ink">E−</span> from −q are thin, <span class="k-ink">Enet</span> is thick. Grid lines every 2 cm, tick marks every 1 cm.<br>
       Equipotentials: <span class="k-red">━ solid red = +V</span> · <span class="k-blue">╍ dashed blue = −V</span> · <span class="k-ink">┅ dotted black = 0 V</span>.</p>
     <canvas id="plot" width="460" height="270" role="img" aria-label="Log-log plot of field strength versus distance from the dipole centre, on the axis and on the perpendicular bisector, with the far-field approximations and a single point charge for comparison. Each curve is labelled at its right end."></canvas>
     <p class="legend">|E| vs distance r from the dipole centre (log–log). Curves are labelled on the plot.<br>
@@ -181,7 +181,7 @@
       <div class="btns"><button class="go" id="cv4">▶ CHECK</button></div>
       <div class="fb" id="fv4" role="status" aria-live="polite"></div>
     </div>
-    <div class="foot">Exact fields use the point-charge formula Ē = (1/4πε₀)·q/|r|²·r̂ for each charge, then add them as vectors. 1/4πε₀ = 8.99 × 10⁹ N·m²/C². The field arrows' tails sit at the observation point. Background arrows show direction only. Arrows longer than 9 cm are clipped and marked with a bar. Colors follow the pedagogy-accessible palette (WCAG 2.1 AA); line style and labels, not color alone, tell the arrows and contours apart. Potential V = Σ (1/4πε₀)·q/r with V = 0 infinitely far away; contours are traced with marching squares on a 4-px grid.</div>
+    <div class="foot">Exact fields use the point-charge formula Ē = (1/4πε₀)·q/|r|²·r̂ for each charge, then add them as vectors. 1/4πε₀ = 8.99 × 10⁹ N·m²/C². The field arrows' tails sit at the observation point. Background arrows show direction only. Arrows longer than 9 cm are clipped and marked with a bar. Colors follow the pedagogy-accessible palette (WCAG 2.1 AA); vector arrows follow the Matter &amp; Interactions color code (electric field = orange); thickness and labels, not color alone, tell the arrows apart, and line style tells the contours apart. Potential V = Σ (1/4πε₀)·q/r with V = 0 infinitely far away; contours are traced with marching squares on a 4-px grid.</div>
   </div>
 </div>
 
@@ -190,7 +190,11 @@
 // ── Constants & geometry ─────────────────────────────────────────────────────
 const K = 8.99e9;                    // 1/(4πε0), N·m²/C²
 // Palette (pedagogy-accessible.sty, WCAG 2.1 AA; contrast ratios in the PR)
-const C = { paper: "#FFFFFF", ink: "#16202B", accent: "#1F4E9C", teal: "#0F6E63", red: "#A32020", grey: "#5A6570", gridline: "#7A8691" };
+const C = { paper: "#FFFFFF", ink: "#16202B", accent: "#1F4E9C", teal: "#0F6E63", red: "#A32020", grey: "#5A6570", gridline: "#7A8691",
+  // Matter & Interactions vector color code, darkened just enough to meet WCAG 3:1 for graphics:
+  // force #C8102E, velocity #25804F, momentum #1F3A93, E field #B85C00, B field #0072B2,
+  // angular momentum #7A6A10, torque #8E2453; position = thin ink with a hollow head; components = hollow arrows.
+  efield: "#B85C00" };   // E field: 4.6:1 on white, 3.7:1 on the strongest voltage shading
 const FONT = '"Fira Sans", "Helvetica Neue", Helvetica, Arial, sans-serif';
 const crisp = v => Math.round(v) + 0.5;   // 1-px lines on whole pixels, so they are not blurred lighter
 const SHADE_MAX = 0.12;                   // max tint strength; keeps every line and label on the shading above AA
@@ -369,14 +373,14 @@ function drawField() {
 
   if (state.contours) drawContours(ctx);
 
-  // Background field: direction only, teal, uniform weight (no transparency)
+  // Background field: direction only, M&I electric-field orange, uniform weight (no transparency)
   if (state.grid) {
     for (let x = -11; x <= 11; x += 1.5) for (let y = -11; y <= 11; y += 1.5) {
       const f = netField(x, y); if (!f) continue;
       const m = Math.hypot(f.net[0], f.net[1]); if (!m) continue;
       const ux = f.net[0] / m, uy = f.net[1] / m;
       const [cx, cy] = tC(x, y), L = 0.55 * SC;
-      arrow(ctx, cx - ux * L / 2, cy + uy * L / 2, cx + ux * L / 2, cy - uy * L / 2, C.teal, 1.3, 5);
+      arrow(ctx, cx - ux * L / 2, cy + uy * L / 2, cx + ux * L / 2, cy - uy * L / 2, C.efield, 1.3, 5);
     }
   }
 
@@ -396,16 +400,16 @@ function drawField() {
   if (Math.abs(ytop - ybot) > 26) arrow(ctx, OX + 18, ybot, OX + 18, ytop, C.ink, 1.8, 7);
   haloText(ctx, "p", OX + 23, (ytop + ybot) / 2 + 4, C.ink, `italic bold 13px ${FONT}`);
 
-  // Field vectors at the observation point: E+ red solid, E− blue dashed, Enet black thick; each labelled
+  // Field vectors at the observation point (M&I code: every Ē is orange and solid). E+ and E− thin, Enet thick; each labelled
   const f = netField(state.ox, state.oy);
   const [ox, oy] = tC(state.ox, state.oy);
   if (f) {
     ctx.setLineDash([2, 4]); ctx.strokeStyle = C.grey; ctx.lineWidth = 1;
     for (const c of charges()) { const [cx, cy] = tC(c.x, c.y); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ox, oy); ctx.stroke(); }
     ctx.setLineDash([]);
-    fieldArrow(ctx, f.plus, C.red, 2.5, [], "E+");
-    fieldArrow(ctx, f.minus, C.accent, 2.5, [7, 4], "E\u2212");
-    fieldArrow(ctx, f.net, C.ink, 3.5, [], "Enet");
+    fieldArrow(ctx, f.plus, C.efield, 2, [], "E+");
+    fieldArrow(ctx, f.minus, C.efield, 2, [], "E\u2212");
+    fieldArrow(ctx, f.net, C.efield, 4.5, [], "Enet");
   }
   ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(ox, oy, 6, 0, 2 * Math.PI); ctx.stroke();
@@ -503,7 +507,7 @@ function updateReadout() {
   ro.innerHTML =
     `<tr><td>obs</td><td class="n">⟨${state.ox.toFixed(2)}, ${state.oy.toFixed(2)}⟩ cm</td><td class="n">r = ${r.toFixed(2)} cm</td></tr>` +
     `<tr><td></td><td class="n h">components (N/C)</td><td class="n h">|E| (N/C)</td></tr>` +
-    row("Ē₊ (E+)", f.plus, C.red) + row("Ē₋ (E−)", f.minus, C.accent) + row("Ē net", f.net, C.ink) +
+    row("Ē₊ (E+)", f.plus, C.efield) + row("Ē₋ (E−)", f.minus, C.efield) + row("Ē net", f.net, C.efield) +
     `<tr><td style="color:${C.ink}">V</td><td class="n h">potential (V = 0 far away)</td><td class="n">${sci(potential(state.ox, state.oy))} V</td></tr>`;
   const where = classify(), mag = Math.hypot(f.net[0], f.net[1]);
   let txt;
@@ -585,7 +589,7 @@ $("c3").addEventListener("click", () => {
   feedback("f3", ans === "a",
     (ans === "a" ? "✓ Right. " : "✗ Not quite. ") +
     `At r = ${state.oy.toFixed(1)} cm (s = ${state.s.toFixed(1)} cm): exact = ${sci(ex)} N/C, shortcut = ${sci(ap)} N/C, so the shortcut is <b>${Math.abs(d).toFixed(1)}% too small</b>. ` +
-    `The nearer charge's 1/r² term grows faster than the far charge's shrinks. On the plot, the solid and dashed orange lines only merge once r ≫ s — drag the point outward and watch the % gap shrink.`);
+    `The nearer charge's 1/r² term grows faster than the far charge's shrinks. On the plot, the solid and dashed red (on-axis) lines only merge once r ≫ s — drag the point outward and watch the % gap shrink.`);
 });
 
 // ── Voltage worksheet ────────────────────────────────────────────────────────

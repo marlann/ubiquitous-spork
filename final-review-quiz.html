@@ -78,18 +78,21 @@
     <nav class="toc" id="toc" aria-label="Jump to a question"></nav>
   </div>
   <main id="quiz" style="display:flex;flex-direction:column;gap:14px"></main>
-  <div class="foot">Constants: 1/4πε₀ = 8.99 × 10⁹ N·m²/C² · ε₀ = 8.85 × 10⁻¹² C²/(N·m²) · μ₀/4π = 1 × 10⁻⁷ T·m/A · e = 1.602 × 10⁻¹⁹ C · m<sub>p</sub> = 1.673 × 10⁻²⁷ kg. Conventions follow Matter &amp; Interactions: r̄ points from source to observation location, ΔV = −∫Ē·dl̄, Φ<sub>el</sub> = ∮Ē·n̂ dA = Σq<sub>inside</sub>/ε₀, ∮B̄·dl̄ = μ₀ΣI<sub>inside</sub>, emf = −dΦ<sub>mag</sub>/dt. Companion pages: Gauss's law lab, Ampère's law lab, electric dipole lab.</div>
+  <div class="foot">Constants (rounded, as on the exam): 1/4πε₀ = 9 × 10⁹ N·m²/C² · ε₀ = 8.85 × 10⁻¹² C²/(N·m²) · μ₀/4π = 10⁻⁷ T·m/A · e = 1.6 × 10⁻¹⁹ C. No calculator needed: every numerical question is built so it works by hand on blank paper (3-4-5 triangles, powers of ten, small whole-number factors). Conventions follow Matter &amp; Interactions: r̄ points from source to observation location, ΔV = −∫Ē·dl̄, Φ<sub>el</sub> = ∮Ē·n̂ dA = Σq<sub>inside</sub>/ε₀, ∮B̄·dl̄ = μ₀ΣI<sub>inside</sub>, emf = −dΦ<sub>mag</sub>/dt. Companion pages: Gauss's law lab, Ampère's law lab, electric dipole lab.</div>
 </div>
 
 <script>
+
 "use strict";
 // ── Constants ────────────────────────────────────────────────────────────────
-const K = 8.99e9;            // 1/(4πε0), N·m²/C²
+// Exam rules: no calculator. Every numerical question uses these rounded constants and
+// numbers chosen so the arithmetic works by hand (3-4-5 triangles, powers of ten, small factors).
+const K = 9e9;               // 1/(4πε0), N·m²/C² (rounded, as on the exam)
 const EPS0 = 8.85e-12;       // C²/(N·m²)
 const MU0_4PI = 1e-7;        // T·m/A
 const MU0 = 4 * Math.PI * 1e-7;
-const E_CH = 1.602e-19;      // C
-const M_P = 1.673e-27;       // kg
+const E_CH = 1.6e-19;        // C
+const M_P = 1.7e-27;         // kg (not used in a numerical answer)
 const TOL = 0.02;            // 2% relative tolerance for numerical answers
 
 // ── Seeded random numbers (so a version number reproduces a question set) ──
@@ -183,14 +186,16 @@ function ampereLoop(wires, R, N = 720) {
 // num: answer (in the displayed unit), unit.   mc: options [{k, t}], correct (key).
 const QUESTIONS = [
   { topic: "Electric field", tag: "point charge", random: true, gen(r) {
-    const qn = r.sign() * r.int(1, 9);
-    let x, y;
-    do { x = r.step(-0.30, 0.30, 0.05); y = r.step(-0.30, 0.30, 0.05); } while (x === 0 || y === 0);
-    const q = qn * 1e-9, rm = Math.hypot(x, y);
-    const Ex = K * q * x / rm ** 3, Ey = K * q * y / rm ** 3;
+    // r̄ is a 3-4-5 triangle scaled to |r̄| = 5, 10, 15, 20 or 30 cm, so 9×10⁹/|r̄|² is a whole number
+    const qn = r.sign() * r.int(1, 5), s5 = r.pick([1, 2, 3, 4, 6]);
+    const swap = r.pick([true, false]), x = r.sign() * (swap ? 4 : 3) * s5, y = r.sign() * (swap ? 3 : 4) * s5;
+    const rcm = 5 * s5, q = qn * 1e-9, rm = rcm / 100;
+    const Emag = K * Math.abs(q) / rm ** 2;
+    const Ex = K * q / rm ** 2 * (x / rcm), Ey = K * q / rm ** 2 * (y / rcm);
     return { type: "num", unit: "N/C", answer: Ex,
-      html: `A point charge q = ${sg(qn)} nC sits at the origin. What is the <b>x component</b> of its electric field at the location ⟨${fm(x)}, ${fm(y)}, 0⟩ m?`,
-      explain: () => `r̄ = (observation) − (source) = ⟨${fm(x)}, ${fm(y)}, 0⟩ m, so |r̄| = ${sci(rm, 3)} m and r̂ = ⟨${fm(x / rm, 3)}, ${fm(y / rm, 3)}, 0⟩. ` +
+      html: `A point charge q = ${sg(qn)} nC sits at the origin. What is the <b>x component</b> of its electric field at the location ⟨${x}, ${y}, 0⟩ cm?`,
+      explain: () => `r̄ = (observation) − (source) = ⟨${x}, ${y}, 0⟩ cm. It is a 3-4-5 triangle, so |r̄| = ${rcm} cm = ${fm(rm, 2)} m and r̂ = ⟨${fm(x / rcm, 1)}, ${fm(y / rcm, 1)}, 0⟩. ` +
+        `|Ē| = (9×10⁹)(${Math.abs(qn)}×10⁻⁹)/(${fm(rm, 2)})² = ${9 * Math.abs(qn)}/${fm(rm * rm, 4)} = ${sci(Emag)} N/C. ` +
         `Ē = (1/4πε₀)·q/|r̄|²·r̂ = ⟨${sci(Ex)}, ${sci(Ey)}, 0⟩ N/C, so <b>E<sub>x</sub> = ${sci(Ex)} N/C</b>. ` +
         (qn > 0 ? "The charge is positive, so Ē points away from it; " : "The charge is negative, so Ē points toward it; ") +
         `that is what sets the sign of E<sub>x</sub>.` };
@@ -210,7 +215,7 @@ const QUESTIONS = [
   } },
 
   { topic: "Electric potential", tag: "ΔV = −∫Ē·dl̄", random: true, gen(r) {
-    const E0 = r.sign() * r.step(200, 900, 50);
+    const E0 = r.sign() * r.step(100, 900, 100);
     let x1, y1, x2, y2;
     do { x1 = 2 * r.int(-8, 8); y1 = 2 * r.int(-8, 8); x2 = 2 * r.int(-8, 8); y2 = 2 * r.int(-8, 8); } while (x1 === x2 || y1 === y2);
     const dx = (x2 - x1) / 100, ans = -E0 * dx;
@@ -222,24 +227,28 @@ const QUESTIONS = [
   } },
 
   { topic: "Electric potential", tag: "energy principle", random: true, gen(r) {
-    const V0 = r.step(500, 5000, 100);
-    const KE = E_CH * V0, v = Math.sqrt(2 * KE / M_P);
+    // m = 3.2×10⁻²⁶ kg and q = +e give 2q/m = 10⁷ C/kg, so v = √(10⁷·|ΔV|) is a whole multiple of 10⁴ m/s
+    const n = r.int(1, 10), V0 = 10 * n * n, m = 3.2e-26;
+    const KE = E_CH * V0, v = Math.sqrt(2 * KE / m);
     return { type: "num", unit: "m/s", answer: v,
-      html: `A proton starts at rest and travels through a region where the potential difference along its path is V<sub>f</sub> − V<sub>i</sub> = −${V0} V. How fast is it moving at the end?`,
-      explain: () => `Energy principle for the proton: ΔK + ΔU = 0, with ΔU = qΔV = (+1.602×10⁻¹⁹ C)(−${V0} V) = −${sci(KE)} J. ` +
-        `So K<sub>f</sub> = ${sci(KE)} J and v = √(2K/m) = <b>${sci(v)} m/s</b>. That is ${(v / 3e8 * 100).toFixed(2)}% of c, so K ≈ ½mv² is fine. ` +
-        `A positive charge speeds up when it moves to lower potential.` };
+      html: `An ion with charge +e and mass 3.2×10⁻²⁶ kg starts at rest and travels through a region where the potential difference along its path is V<sub>f</sub> − V<sub>i</sub> = −${V0} V. How fast is it moving at the end?`,
+      explain: () => `Energy principle for the ion: ΔK + ΔU = 0, with ΔU = qΔV = (+1.6×10⁻¹⁹ C)(−${V0} V) = −${sci(KE)} J. ` +
+        `So K<sub>f</sub> = ${sci(KE)} J and v² = 2K/m = 2(${sci(KE)})/(3.2×10⁻²⁶) = ${sci(v * v)} m²/s², so v = <b>${sci(v)} m/s</b>. ` +
+        `Shortcut: 2e/m = 2(1.6×10⁻¹⁹)/(3.2×10⁻²⁶) = 10⁷ C/kg exactly, so v = √(10⁷ × ${V0}) = √(${sci(1e7 * V0)}). ` +
+        `That is far below c, so K ≈ ½mv² is fine. A positive charge speeds up when it moves to lower potential.` };
   } },
 
   { topic: "Gauss's law", tag: "flux", random: true, gen(r) {
-    let q1, q2;
-    do { q1 = r.sign() * r.int(1, 9); q2 = r.sign() * r.int(1, 9); } while (q1 + q2 === 0);
-    const q3 = r.sign() * r.int(1, 9);
-    const ans = (q1 + q2) * 1e-9 / EPS0;
+    // Closed box, Ē = ⟨Ex, 0, 0⟩ that differs between the left and right faces; side lengths make A a power of ten times 1, 2, 4, 5 or 8
+    const a = r.pick([2, 4, 5, 10]), b = r.pick([2, 5, 10]);
+    let E1, E2; do { E1 = r.sign() * r.step(100, 800, 100); E2 = r.sign() * r.step(100, 800, 100); } while (E1 === E2);
+    const A = a * b * 1e-4, ans = (E2 - E1) * A;
     return { type: "num", unit: "N·m²/C", answer: ans,
-      html: `Point charges q₁ = ${sg(q1)} nC and q₂ = ${sg(q2)} nC are inside a closed cardboard box. A third charge, q₃ = ${sg(q3)} nC, sits just outside the box. What is the net electric flux Φ<sub>el</sub> through the surface of the box? (Positive means net flux outward.)`,
-      explain: () => `Gauss's law: Φ<sub>el</sub> = Σq<sub>inside</sub>/ε₀ = (${sg(q1)} ${q2 > 0 ? "+" : "−"} ${Math.abs(q2)}) nC / ε₀ = (${sg(q1 + q2)}×10⁻⁹ C)/(8.85×10⁻¹² C²/(N·m²)) = <b>${sci(ans)} N·m²/C</b>. ` +
-        `q₃ changes Ē all over the box's surface, but every bit of its flux that enters the box also leaves, so it adds zero net flux.` };
+      html: `A closed box has its two square-ish end faces, each ${a} cm × ${b} cm, perpendicular to the x axis. The electric field everywhere is parallel to the x axis. On the left face (smaller x) Ē = ⟨${fm(E1, 0)}, 0, 0⟩ N/C; on the right face Ē = ⟨${fm(E2, 0)}, 0, 0⟩ N/C. What is the net electric flux Φ<sub>el</sub> through the whole surface of the box? (Positive means net flux outward.)`,
+      explain: () => `The four side faces are parallel to Ē, so they contribute nothing. Each end face has area A = (${fm(a / 100, 2)} m)(${fm(b / 100, 2)} m) = ${sci(A)} m². ` +
+        `Outward normals: n̂ = ⟨−1, 0, 0⟩ on the left, ⟨+1, 0, 0⟩ on the right. Φ<sub>left</sub> = (${fm(E1, 0)})(−1)(${sci(A)}) = ${sci(-E1 * A)} and Φ<sub>right</sub> = (${fm(E2, 0)})(+1)(${sci(A)}) = ${sci(E2 * A)} N·m²/C. ` +
+        `Net: Φ<sub>el</sub> = (E<sub>right</sub> − E<sub>left</sub>)A = (${fm(E2 - E1, 0)})(${sci(A)}) = <b>${sci(ans)} N·m²/C</b>. ` +
+        `By Gauss's law the box must hold net charge ε₀Φ<sub>el</sub> = ${sci(EPS0 * ans)} C (${ans > 0 ? "positive" : "negative"}).` };
   } },
 
   { topic: "Gauss's law", tag: "concept", random: false, gen(r) {
@@ -257,34 +266,38 @@ const QUESTIONS = [
   } },
 
   { topic: "Gauss's law", tag: "line of charge", random: true, gen(r) {
-    const ln = r.sign() * r.int(1, 9), d = r.step(0.02, 0.20, 0.01);
+    const ln = r.sign() * r.int(1, 9), d = r.pick([0.01, 0.02, 0.03, 0.05, 0.06, 0.09, 0.10]);
     const ans = 2 * K * Math.abs(ln) * 1e-9 / d;
     return { type: "num", unit: "N/C", answer: ans,
       html: `A very long, straight, thin rod carries uniform charge per unit length λ = ${sg(ln)} nC/m. Use Gauss's law to find the <b>magnitude</b> of the electric field ${fm(d * 100, 0)} cm from the rod (far from its ends).`,
       explain: () => `Choose a Gaussian cylinder of radius r = ${fm(d, 2)} m and length L around the rod. By symmetry Ē is radial with the same size on the curved side, and there is no flux through the flat ends. ` +
-        `E(2πrL) = λL/ε₀, so E = λ/(2πε₀r) = 2(1/4πε₀)λ/r = 2(8.99×10⁹)(${Math.abs(ln)}×10⁻⁹)/${fm(d, 2)} = <b>${sci(ans)} N/C</b>, pointing ${ln > 0 ? "away from" : "toward"} the rod. ` +
+        `E(2πrL) = λL/ε₀, so E = λ/(2πε₀r) = 2(1/4πε₀)λ/r = 2(9×10⁹)(${Math.abs(ln)}×10⁻⁹)/${fm(d, 2)} = ${18 * Math.abs(ln)}/${fm(d, 2)} = <b>${sci(ans)} N/C</b>, pointing ${ln > 0 ? "away from" : "toward"} the rod. ` +
         `Note the 1/r (not 1/r²) fall-off, the same pattern you see with the line charges in the Gauss's law lab.` };
   } },
 
   { topic: "Circuits", tag: "node rule · E in wires", random: true, gen(r) {
-    const dK = r.step(1.0, 2.0, 0.2);
-    let dN; do { dN = r.step(0.3, 0.8, 0.1); } while (dN >= dK);
-    const E1 = r.step(0.010, 0.050, 0.005);
+    const [dK, dN] = r.pick([[1.0, 0.5], [1.2, 0.6], [1.6, 0.8], [2.0, 1.0], [0.9, 0.3], [1.2, 0.4], [1.5, 0.5], [2.0, 0.5], [1.2, 0.3]]);
+    const E1 = r.step(0.01, 0.05, 0.01);
     const ans = E1 * (dK / dN) ** 2;
     return { type: "num", unit: "V/m", answer: ans,
       html: `In a steady-state circuit, a thick copper wire (diameter ${fm(dK, 1)} mm) is connected in series with a thin copper wire (diameter ${fm(dN, 1)} mm). The electric field inside the thick wire is ${fm(E1, 3)} V/m. What is the magnitude of the electric field inside the thin wire?`,
       explain: () => `In steady state, the node rule says the electron current i is the same in both wires (they are in series). ` +
-        `i = nAuE, and n and u are the same (same metal), so E ∝ 1/A ∝ 1/d². E<sub>thin</sub> = E<sub>thick</sub>(d<sub>thick</sub>/d<sub>thin</sub>)² = ${fm(E1, 3)} × (${fm(dK, 1)}/${fm(dN, 1)})² = <b>${sci(ans)} V/m</b>. ` +
+        `i = nAuE, and n and u are the same (same metal), so E ∝ 1/A ∝ 1/d². E<sub>thin</sub> = E<sub>thick</sub>(d<sub>thick</sub>/d<sub>thin</sub>)² = ${fm(E1, 3)} × (${fm(dK, 1)}/${fm(dN, 1)})² = ${fm(E1, 3)} × ${Math.round((dK / dN) ** 2)} = <b>${sci(ans)} V/m</b>. ` +
         `Surface charge piles up at the junction to make the field bigger in the thin wire, so the same number of electrons per second can get through a smaller cross-section.` };
   } },
 
   { topic: "Circuits", tag: "loop rule · internal resistance", random: true, gen(r) {
-    const emf = r.pick([1.5, 3, 6, 9, 12]), ri = r.step(0.1, 1.0, 0.1), R = r.int(2, 20);
+    const combos = [];
+    for (const e of [1.5, 3, 6, 9, 12]) for (const ri0 of [0.5, 1, 1.5, 2]) for (let R0 = 1; R0 <= 20; R0++) {
+      const I0 = e / (R0 + ri0);
+      if (Math.abs(I0 * 4 - Math.round(I0 * 4)) < 1e-9 && I0 >= 0.25) combos.push([e, ri0, R0]);   // I is a multiple of 0.25 A
+    }
+    const [emf, ri, R] = r.pick(combos);
     const I = emf / (R + ri), ans = emf - I * ri;
     return { type: "num", unit: "V", answer: ans,
       html: `A battery with emf ${emf} V and internal resistance ${fm(ri, 1)} Ω is connected to a single ${R} Ω resistor. What does a voltmeter connected across the battery's terminals read?`,
-      explain: () => `Loop rule: emf − Ir<sub>int</sub> − IR = 0, so I = emf/(R + r<sub>int</sub>) = ${emf}/(${R} + ${fm(ri, 1)}) = ${sci(I, 3)} A. ` +
-        `Terminal voltage = emf − Ir<sub>int</sub> = ${emf} − (${sci(I, 3)})(${fm(ri, 1)}) = <b>${sci(ans, 3)} V</b>, the same as |ΔV| across the resistor (IR). ` +
+      explain: () => `Loop rule: emf − Ir<sub>int</sub> − IR = 0, so I = emf/(R + r<sub>int</sub>) = ${emf}/(${R} + ${fm(ri, 1)}) = ${fm(I, 2)} A. ` +
+        `Terminal voltage = emf − Ir<sub>int</sub> = ${emf} − (${fm(I, 2)})(${fm(ri, 1)}) = <b>${sci(ans, 3)} V</b>, the same as |ΔV| across the resistor (IR). ` +
         `It is less than the emf because some of the battery's push is used inside the battery itself.` };
   } },
 
@@ -305,11 +318,11 @@ const QUESTIONS = [
   } },
 
   { topic: "Magnetic field", tag: "long straight wire", random: true, gen(r) {
-    const I = r.int(1, 20), d = r.step(0.5, 10, 0.5);
+    const I = r.int(1, 20), d = r.pick([0.5, 1, 2, 4, 5, 10]);
     const ans = 2 * MU0_4PI * I / (d / 100) * 1e6;
     return { type: "num", unit: "μT", answer: ans,
       html: `A long straight wire carries a conventional current of ${I} A. What is the magnitude of the magnetic field ${fm(d, 1)} cm from the wire (far from its ends)?`,
-      explain: () => `Integrating the Biot-Savart law along a long wire gives B = (μ₀/4π)(2I/r) = (1×10⁻⁷)(2)(${I})/(${fm(d / 100, 3)} m) = ${sci(ans * 1e-6)} T = <b>${sci(ans, 3)} μT</b>. ` +
+      explain: () => `Integrating the Biot-Savart law along a long wire gives B = (μ₀/4π)(2I/r) = (10⁻⁷)(2)(${I})/(${fm(d / 100, 3)} m) = ${sci(ans * 1e-6)} T = <b>${sci(ans, 3)} μT</b>. ` +
         `Direction: point your right thumb along I and your fingers curl the way B̄ circles the wire. Ampère's law gives the same result with a circular path: B(2πr) = μ₀I.` };
   } },
 
@@ -326,12 +339,12 @@ const QUESTIONS = [
       html: `${prot ? "A proton" : "An electron"} moves with velocity v̄ = ${vecStr(vd, `${vm}×10⁵`)} m/s through a uniform magnetic field B̄ = ${vecStr(bd, fm(bm, 1))} T. Which way does the magnetic force on it point?`,
       explain: () => `F̄ = q v̄ × B̄. The direction of v̄ × B̄ is (${vd}) × (${bd}) = ${dirName(vxb)}. ` +
         (prot ? "A proton's charge is positive, so F̄ points the same way: " : "An electron's charge is negative, which flips the direction: ") +
-        `<b>toward ${F}</b>. Magnitude: |q|vB = (1.602×10⁻¹⁹ C)(${vm}×10⁵ m/s)(${fm(bm, 1)} T) = ${sci(Fm)} N. ` +
+        `<b>toward ${F}</b>. Magnitude: |q|vB = (1.6×10⁻¹⁹ C)(${vm}×10⁵ m/s)(${fm(bm, 1)} T) = ${sci(Fm)} N. ` +
         `F̄ is always perpendicular to both v̄ and B̄, so it can never be along ±z here.` };
   } },
 
   { topic: "Ampère's law", tag: "inside a thick wire", random: true, gen(r) {
-    const R = r.int(2, 6), I = r.step(5, 50, 5), f = r.pick([0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]);
+    const R = r.pick([2, 4, 5]), I = r.step(5, 50, 5), f = r.pick([0.25, 0.5, 0.75].concat(R === 5 ? [0.2, 0.4, 0.6, 0.8] : []));
     const rr = +(R * f).toFixed(2);
     const ans = 2 * MU0_4PI * I * (rr * 1e-3) / (R * 1e-3) ** 2 * 1e6;
     return { type: "num", unit: "μT", answer: ans,
@@ -361,8 +374,8 @@ const QUESTIONS = [
   } },
 
   { topic: "Faraday's law", tag: "induced current", random: true, gen(r) {
-    const L = r.int(5, 20), Rr = r.step(0.5, 5, 0.5), dt = r.step(0.1, 2.0, 0.1);
-    let B1, B2; do { B1 = r.step(0.10, 0.90, 0.05); B2 = r.step(0.10, 0.90, 0.05); } while (B1 === B2);
+    const L = r.pick([10, 20, 30, 50]), Rr = r.pick([0.5, 1, 2, 4, 5]), dt = r.pick([0.1, 0.2, 0.5, 1, 2]);
+    let B1, B2; do { B1 = r.step(0.1, 0.9, 0.1); B2 = r.step(0.1, 0.9, 0.1); } while (B1 === B2);
     const A = (L / 100) ** 2, emf = A * Math.abs(B2 - B1) / dt, ans = emf / Rr * 1000;
     return { type: "num", unit: "mA", answer: ans,
       html: `A square wire loop, ${L} cm on a side, with resistance ${fm(Rr, 1)} Ω, lies flat in a uniform magnetic field perpendicular to the loop. The field changes steadily from ${fm(B1, 2)} T to ${fm(B2, 2)} T in ${fm(dt, 1)} s. What is the magnitude of the induced current in the loop?`,
@@ -390,13 +403,24 @@ const QUESTIONS = [
 ];
 
 // Build question i for a given base seed and version (pure: used by the page and by tests)
+// Significant figures in a number (so answers stay short enough to work out by hand)
+function sigFigs(v) {
+  v = Math.abs(v); if (!v) return 1;
+  const m = v / 10 ** Math.floor(Math.log10(v));
+  for (let k = 1; k < 8; k++) if (Math.abs(Math.round(m * 10 ** (k - 1)) - m * 10 ** (k - 1)) < 1e-6) return k;
+  return 99;
+}
+const MAX_SIG = 3;   // no-calculator rule: every numerical answer has at most 3 significant figures
+
 function build(i, seed, ver) {
-  const rng = mulberry32((seed * 7919 + i * 104729 + ver * 15485863) >>> 0);
-  return QUESTIONS[i].gen(makeR(rng));
+  const rng = mulberry32((seed * 7919 + i * 104729 + ver * 15485863) >>> 0), r = makeR(rng);
+  let inst = QUESTIONS[i].gen(r);
+  for (let tries = 0; inst.type === "num" && sigFigs(inst.answer) > MAX_SIG && tries < 200; tries++) inst = QUESTIONS[i].gen(r);
+  return inst;
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { QUESTIONS, build, parseNum, grade, sci, cross, dirName, ampereLoop, K, EPS0, MU0, MU0_4PI, E_CH, M_P };
+  module.exports = { QUESTIONS, build, sigFigs, parseNum, grade, sci, cross, dirName, ampereLoop, K, EPS0, MU0, MU0_4PI, E_CH, M_P };
 }
 
 // ── UI (browser only) ────────────────────────────────────────────────────────
