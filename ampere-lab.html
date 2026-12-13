@@ -32,6 +32,11 @@ const C = {
   grey: "#5A6570",      // text on white 5.9:1
   gridline: "#7A8691",  // graph lines on white 3.7:1 (non-text, needs 3:1)
   tintblue: "#EEF3FA", tintteal: "#E9F3F1", tintred: "#FBEDED",
+  // Matter & Interactions vector color code, darkened just enough to meet WCAG 3:1 for graphics:
+  // force #C8102E, velocity #25804F, momentum #1F3A93, E field #B85C00, B field #0072B2,
+  // angular momentum #7A6A10, torque #8E2453; position = thin ink with a hollow head; components = hollow arrows.
+  efield: "#B85C00",    // electric field (M&I orange): 4.6:1 on white, 4.1:1 on tintblue
+  bfield: "#0072B2",    // magnetic field (M&I cyan-blue): 5.2:1 on white, 4.6:1 on tintblue
 };
 const FONT = '"Fira Sans", "Helvetica Neue", Helvetica, Arial, sans-serif';
 const crisp = v => Math.round(v) + 0.5;   // 1-px lines land on whole pixels, so they are not blurred lighter
@@ -175,10 +180,10 @@ function render(ctx, wires, loopPts, loopType, isDragging, drawing, drawPtsCanva
       const len = Math.min(16, 5 + 8 * Math.log1p(Bm * 2.5));
       const x1 = px - nx * len * 0.35, y1 = py - ny * len * 0.35;
       const x2 = px + nx * len * 0.65, y2 = py + ny * len * 0.65;
-      ctx.strokeStyle = C.teal; ctx.lineWidth = 1.6;
+      ctx.strokeStyle = C.bfield; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       const ang = Math.atan2(ny, nx), hl = 5.5;
-      ctx.fillStyle = C.teal;
+      ctx.fillStyle = C.bfield;
       ctx.beginPath();
       ctx.moveTo(x2, y2);
       ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
@@ -326,7 +331,7 @@ function AmpLab() {
             onTouchStart={onDown} onTouchMove={onMove} onTouchEnd={onUp} />
           <p style={{ margin: "8px 0 0", fontSize: "0.85rem", color: C.grey, textAlign: "center", maxWidth: `${W}px` }}>
             {ltype === "free" ? "Click and drag to draw; release to close." : "Drag the loop to move it."}
-            {" "}<strong>⊙</strong> current out of page &nbsp;·&nbsp;<strong>⊗</strong> into page &nbsp;·&nbsp; teal arrows = B̄ &nbsp;·&nbsp; arrowhead on the loop = counterclockwise
+            {" "}<strong>⊙</strong> current out of page &nbsp;·&nbsp;<strong>⊗</strong> into page &nbsp;·&nbsp; <span style={{ color: C.bfield, fontWeight: 700 }}>➔</span> cyan-blue arrows = B̄ (M&amp;I color code) &nbsp;·&nbsp; arrowhead on the loop = counterclockwise
           </p>
         </div>
         <div style={{ flex: 1, minWidth: "280px", padding: "14px", display: "flex", flexDirection: "column", gap: "12px" }}>
