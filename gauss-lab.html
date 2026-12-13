@@ -5,9 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gauss's Law · Interactive Lab — PHYS-282</title>
 <style>
+  /* Palette from pedagogy-accessible.sty (M. Patterson), WCAG 2.1 AA. Ratios are listed in the PR. */
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0a0f1a; }
+  body { background: #FFFFFF; color: #16202B; font-family: "Fira Sans", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.55; }
   #root { min-height: 100vh; }
+  a { color: #1F4E9C; text-decoration: underline; }
+  :focus-visible { outline: 3px solid #1F4E9C; outline-offset: 2px; }
+  input[type=range] { accent-color: #1F4E9C; }
+  button:disabled { cursor: not-allowed; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -19,6 +25,16 @@
 
 <script type="text/babel">
 const { useState, useEffect, useRef, useCallback } = React;
+
+// ── Palette (pedagogy-accessible.sty, WCAG 2.1 AA; contrast ratios in the PR) ─
+const C = {
+  paper: "#FFFFFF", ink: "#16202B", accent: "#1F4E9C", teal: "#0F6E63", red: "#A32020",
+  grey: "#5A6570",      // text on white 5.9:1
+  gridline: "#7A8691",  // graph lines on white 3.7:1 (non-text, needs 3:1)
+  tintblue: "#EEF3FA", tintteal: "#E9F3F1", tintred: "#FBEDED",
+};
+const FONT = '"Fira Sans", "Helvetica Neue", Helvetica, Arial, sans-serif';
+const crisp = v => Math.round(v) + 0.5;   // 1-px lines land on whole pixels, so they are not blurred lighter
 
 // ── Canvas geometry ────────────────────────────────────────────────────────────
 const W = 450, H = 450, SC = 40;
@@ -134,23 +150,35 @@ function resample(pts, n = NPTS) {
 
 // ── Renderer ──────────────────────────────────────────────────────────────────
 function render(ctx, charges, loopPts, loopType, isDragging, drawing, drawPtsCanvas) {
-  ctx.fillStyle = "#0a0f1a";
+  ctx.fillStyle = C.paper;
   ctx.fillRect(0, 0, W, H);
 
+  // Surface interior: light tint drawn first so field arrows stay on top at full contrast
+  const closedPts = (loopType !== "free" && loopPts.length > 1) || (loopType === "free" && !drawing && loopPts.length > 2)
+    ? loopPts.map(([x, y]) => tC(x, y)) : null;
+  if (closedPts) {
+    ctx.beginPath(); ctx.moveTo(closedPts[0][0], closedPts[0][1]);
+    for (let i = 1; i < closedPts.length; i++) ctx.lineTo(closedPts[i][0], closedPts[i][1]);
+    ctx.closePath(); ctx.fillStyle = C.tintblue; ctx.fill();
+  }
+
+  // Grid: 1-unit squares (gridline grey), axes in ink
   for (let g = -5; g <= 5; g++) {
     const [gcx] = tC(g, 0), [, gcy] = tC(0, g);
-    ctx.lineWidth   = g === 0 ? 1 : 0.5;
-    ctx.strokeStyle = g === 0 ? "rgba(160,100,50,0.5)" : "rgba(130,75,30,0.18)";
-    ctx.beginPath(); ctx.moveTo(gcx, 0); ctx.lineTo(gcx, H); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, gcy); ctx.lineTo(W, gcy); ctx.stroke();
+    ctx.lineWidth = g === 0 ? 2 : 1;
+    ctx.strokeStyle = g === 0 ? C.ink : C.gridline;
+    const X = g === 0 ? Math.round(gcx) : crisp(gcx), Y = g === 0 ? Math.round(gcy) : crisp(gcy);
+    ctx.beginPath(); ctx.moveTo(X, 0); ctx.lineTo(X, H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, Y); ctx.lineTo(W, Y); ctx.stroke();
   }
-  ctx.font = "8px 'Courier New'"; ctx.fillStyle = "rgba(160,100,50,0.28)"; ctx.textAlign = "center";
+  ctx.font = `12px ${FONT}`; ctx.fillStyle = C.grey; ctx.textAlign = "center";
   for (let g = -5; g <= 5; g++) {
     if (g === 0) continue;
     const [gcx] = tC(g, 0);
-    ctx.fillText(g, gcx, OY + 13);
+    ctx.fillText(g < 0 ? "\u2212" + (-g) : g, gcx + 9, OY + 15);
   }
 
+  // Field arrows: direction from the arrow, strength from the length (no transparency)
   for (let px = GRID / 2; px < W; px += GRID) {
     for (let py = GRID / 2; py < H; py += GRID) {
       const [fx, fy] = tP(px, py);
@@ -159,15 +187,13 @@ function render(ctx, charges, loopPts, loopType, isDragging, drawing, drawPtsCan
       const Em = Math.hypot(Ex, Ey);
       if (Em < 0.005) continue;
       const nx = Ex / Em, ny = -Ey / Em;
-      const len = Math.min(14, 2 + 8 * Math.log1p(Em * 2.5));
-      const alpha = Math.min(0.9, 0.18 + 0.65 * Math.min(1, Em));
+      const len = Math.min(16, 5 + 8 * Math.log1p(Em * 2.5));
       const x1 = px - nx * len * 0.35, y1 = py - ny * len * 0.35;
       const x2 = px + nx * len * 0.65, y2 = py + ny * len * 0.65;
-      const clr = `rgba(255,160,40,${alpha})`;
-      ctx.strokeStyle = clr; ctx.lineWidth = 1.2;
+      ctx.strokeStyle = C.teal; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      const ang = Math.atan2(ny, nx), hl = 4.5;
-      ctx.fillStyle = clr;
+      const ang = Math.atan2(ny, nx), hl = 5.5;
+      ctx.fillStyle = C.teal;
       ctx.beginPath();
       ctx.moveTo(x2, y2);
       ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
@@ -184,8 +210,8 @@ function render(ctx, charges, loopPts, loopType, isDragging, drawing, drawPtsCan
     if (dm < 0.5) return;
     const ndx = (p1[0] - p0[0]) / dm, ndy = (p1[1] - p0[1]) / dm;
     const mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2;
-    const ang = Math.atan2(ndy, ndx), hl = 8;
-    ctx.fillStyle = "rgba(240,240,240,0.88)";
+    const ang = Math.atan2(ndy, ndx), hl = 12;
+    ctx.fillStyle = C.ink;
     ctx.beginPath();
     ctx.moveTo(mx + ndx * hl * 0.5, my + ndy * hl * 0.5);
     ctx.lineTo(mx - hl * Math.cos(ang - 0.5), my - hl * Math.sin(ang - 0.5));
@@ -193,59 +219,42 @@ function render(ctx, charges, loopPts, loopType, isDragging, drawing, drawPtsCan
     ctx.closePath(); ctx.fill();
   }
 
-  if (loopType !== "free" && loopPts.length > 1) {
-    const cpts = loopPts.map(([x, y]) => tC(x, y));
-    ctx.beginPath(); ctx.moveTo(cpts[0][0], cpts[0][1]);
-    for (let i = 1; i < cpts.length; i++) ctx.lineTo(cpts[i][0], cpts[i][1]);
+  // Surface outline: solid ink; thicker while being dragged (no glow)
+  if (closedPts) {
+    ctx.beginPath(); ctx.moveTo(closedPts[0][0], closedPts[0][1]);
+    for (let i = 1; i < closedPts.length; i++) ctx.lineTo(closedPts[i][0], closedPts[i][1]);
     ctx.closePath();
-    ctx.fillStyle = isDragging ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.03)"; ctx.fill();
-    ctx.shadowColor = "rgba(255,255,255,0.50)"; ctx.shadowBlur = isDragging ? 18 : 8;
-    ctx.strokeStyle = isDragging ? "#ffffff" : "rgba(230,230,230,0.9)"; ctx.lineWidth = isDragging ? 3 : 2.5;
-    ctx.stroke(); ctx.shadowBlur = 0;
-    drawDirArrow(cpts, loopType === "circle" ? 0.25 : 0.625);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = isDragging ? 4 : 2.5; ctx.stroke();
+    drawDirArrow(closedPts, loopType === "circle" ? 0.25 : loopType === "rect" ? 0.625 : 0.05);
   }
 
+  // Freehand path while drawing: dashed grey
   if (loopType === "free" && drawing && drawPtsCanvas.length > 1) {
     ctx.beginPath(); ctx.moveTo(drawPtsCanvas[0][0], drawPtsCanvas[0][1]);
     for (let i = 1; i < drawPtsCanvas.length; i++) ctx.lineTo(drawPtsCanvas[i][0], drawPtsCanvas[i][1]);
-    ctx.strokeStyle = "rgba(220,220,220,0.55)"; ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = C.grey; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
     ctx.stroke(); ctx.setLineDash([]);
   }
 
-  if (loopType === "free" && !drawing && loopPts.length > 2) {
-    const cpts = loopPts.map(([x, y]) => tC(x, y));
-    ctx.beginPath(); ctx.moveTo(cpts[0][0], cpts[0][1]);
-    for (let i = 1; i < cpts.length; i++) ctx.lineTo(cpts[i][0], cpts[i][1]);
-    ctx.closePath();
-    ctx.fillStyle = "rgba(255,255,255,0.05)"; ctx.fill();
-    ctx.shadowColor = "rgba(255,255,255,0.55)"; ctx.shadowBlur = 10;
-    ctx.strokeStyle = "rgba(230,230,230,0.9)"; ctx.lineWidth = 2.5; ctx.stroke(); ctx.shadowBlur = 0;
-    drawDirArrow(cpts, 0.05);
-  }
-
   if (loopType === "free" && loopPts.length === 0 && !drawing) {
-    ctx.font = "13px 'Courier New'"; ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(220,220,220,0.15)";
-    ctx.fillText("✏  draw your Gaussian surface", OX, OY + 160);
-    ctx.font = "10px 'Courier New'"; ctx.fillStyle = "rgba(220,220,220,0.07)";
-    ctx.fillText("click & drag on the canvas", OX, OY + 178);
+    const msg = "\u270F  Draw your Gaussian surface", sub = "Click and drag on the canvas";
+    ctx.font = `bold 15px ${FONT}`; ctx.textAlign = "center";
+    const wMsg = ctx.measureText(msg).width;
+    ctx.fillStyle = C.paper; ctx.fillRect(OX - wMsg / 2 - 8, OY + 143, wMsg + 16, 44);
+    ctx.fillStyle = C.ink; ctx.fillText(msg, OX, OY + 160);
+    ctx.font = `13px ${FONT}`; ctx.fillStyle = C.grey; ctx.fillText(sub, OX, OY + 179);
   }
 
-  // Charge symbols — ⊕ red-orange, ⊖ blue (M&I convention)
+  // Charge symbols: + in red, \u2212 in blue. The sign is drawn on every symbol, so color is never the only cue.
   for (const { x, y, q } of charges) {
     const [wcx, wcy] = tC(x, y);
-    const [wr, wg, wb] = q > 0 ? [255, 80, 40] : [40, 100, 255];
-    const wclr = `rgb(${wr},${wg},${wb})`;
-    const grd = ctx.createRadialGradient(wcx, wcy, 0, wcx, wcy, 26);
-    grd.addColorStop(0, `rgba(${wr},${wg},${wb},0.42)`);
-    grd.addColorStop(1, `rgba(${wr},${wg},${wb},0)`);
-    ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(wcx, wcy, 26, 0, 2 * Math.PI); ctx.fill();
-    ctx.beginPath(); ctx.arc(wcx, wcy, 10, 0, 2 * Math.PI);
-    ctx.strokeStyle = wclr; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.fillStyle = "#0a0f1a"; ctx.fill();
-    ctx.strokeStyle = wclr; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(wcx - 5.5, wcy); ctx.lineTo(wcx + 5.5, wcy); ctx.stroke();
-    if (q > 0) { ctx.beginPath(); ctx.moveTo(wcx, wcy - 5.5); ctx.lineTo(wcx, wcy + 5.5); ctx.stroke(); }
+    const fill = q > 0 ? C.red : C.accent;
+    ctx.beginPath(); ctx.arc(wcx, wcy, 12, 0, 2 * Math.PI);
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.strokeStyle = C.paper; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(wcx - 6, wcy); ctx.lineTo(wcx + 6, wcy); ctx.stroke();
+    if (q > 0) { ctx.beginPath(); ctx.moveTo(wcx, wcy - 6); ctx.lineTo(wcx, wcy + 6); ctx.stroke(); }
   }
 }
 
@@ -274,7 +283,6 @@ function GaussLab() {
   const encInfo   = charges.map(c => ({ ...c, inside: isEnclosed(ltype, lx, ly, rw, rh, c.x, c.y, freePts) }));
   const netQ      = encInfo.filter(e => e.inside).reduce((s, e) => s + e.q, 0);
   const isNearInt = resRnd !== null && Math.abs(result - Math.round(result)) < 0.08;
-  const resColor  = isNearInt ? "#ffb030" : "#ff6060";
   const hasFreeLoop = ltype === "free" && freePts.length > 2 && !drawing;
   const canReveal   = result !== null && (ltype !== "free" || hasFreeLoop);
 
@@ -320,52 +328,56 @@ function GaussLab() {
     setDragging(false);
   }, [ltype, drawing, drawPtsC]);
 
-  const card = { background: "rgba(255,140,30,0.04)", border: "1px solid rgba(255,140,30,0.15)", borderRadius: "3px", padding: "12px" };
-  const sh   = { margin: "0 0 10px", fontSize: "9px", color: "#ffa030", letterSpacing: "2.5px", textTransform: "uppercase" };
-  const mkBtn = (active, extra = {}) => ({ padding: "5px 9px", fontSize: "10px", fontFamily: "'Courier New',monospace", letterSpacing: "0.8px", background: active ? "rgba(255,140,30,0.18)" : "transparent", border: `1px solid ${active ? "#ffa030" : "rgba(255,140,30,0.28)"}`, color: active ? "#ffa030" : "#5a4530", cursor: "pointer", borderRadius: "2px", ...extra });
+  const card = { background: C.paper, border: `1px solid ${C.gridline}`, borderRadius: "4px", padding: "14px" };
+  const sh   = { margin: "0 0 10px", fontSize: "0.85rem", fontWeight: 700, color: C.accent, letterSpacing: "0.08em", textTransform: "uppercase" };
+  const note = { fontSize: "0.92rem", color: C.ink, lineHeight: 1.6 };
+  // Selected buttons are filled AND get a "\u2713" prefix plus aria-pressed, so selection is not shown by color alone.
+  const mkBtn = (active, extra = {}) => ({ padding: "7px 11px", fontSize: "0.9rem", fontFamily: FONT, fontWeight: 700, background: active ? C.accent : C.paper, border: `2px solid ${C.accent}`, color: active ? C.paper : C.accent, cursor: "pointer", borderRadius: "3px", ...extra });
+  const tick = active => (active ? "\u2713 " : "");
 
   return (
-    <div style={{ background: "#0a0f1a", color: "#c0a880", fontFamily: "'Courier New',monospace", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <div style={{ padding: "11px 18px", borderBottom: "1px solid rgba(255,140,30,0.18)", display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
-        <h1 style={{ margin: 0, fontWeight: "normal", fontSize: "13px", color: "#ffa030", letterSpacing: "3px", textTransform: "uppercase" }}>Gauss's Law · Interactive Lab</h1>
-        <span style={{ fontSize: "11px", color: "rgba(200,170,130,0.38)" }}>∮ E · n̂ dl = λ<sub>enc</sub> / ε₀ &nbsp;·&nbsp; PHYS-282</span>
+    <div style={{ background: C.paper, color: C.ink, fontFamily: FONT, minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+      <div style={{ padding: "12px 18px", background: C.ink, display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
+        <h1 style={{ margin: 0, fontWeight: 700, fontSize: "1.05rem", color: C.paper, letterSpacing: "0.12em", textTransform: "uppercase" }}>Gauss's Law · Interactive Lab</h1>
+        <span style={{ fontSize: "0.9rem", color: C.paper }}>∮ E · n̂ dl = λ<sub>enc</sub> / ε₀ &nbsp;·&nbsp; PHYS-282</span>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", flex: 1 }}>
-        <div style={{ padding: "14px", flexShrink: 0 }}>
-          <canvas ref={cvs} width={W} height={H}
-            style={{ display: "block", border: "1px solid rgba(255,140,30,0.18)", cursor: ltype === "free" ? (drawing ? "crosshair" : "cell") : (dragging ? "grabbing" : "grab"), touchAction: "none", maxWidth: "100%" }}
+        <div style={{ padding: "14px", flexShrink: 0, maxWidth: "100%" }}>
+          <canvas ref={cvs} width={W} height={H} role="img"
+            aria-label={`Field map. ${CFGS[cfgKey].label}. Teal arrows show the electric field direction; longer arrows mean a stronger field. The black outline is the Gaussian surface, with an arrowhead showing the counterclockwise direction.`}
+            style={{ display: "block", border: `1px solid ${C.gridline}`, cursor: ltype === "free" ? (drawing ? "crosshair" : "cell") : (dragging ? "grabbing" : "grab"), touchAction: "none", maxWidth: "100%" }}
             onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={onUp}
             onTouchStart={onDown} onTouchMove={onMove} onTouchEnd={onUp} />
-          <p style={{ margin: "5px 0 0", fontSize: "8.5px", color: "rgba(180,140,80,0.30)", textAlign: "center", letterSpacing: "1.2px" }}>
-            {ltype === "free" ? "CLICK & DRAG TO DRAW · RELEASE TO CLOSE" : "DRAG SURFACE TO REPOSITION"}
-            &nbsp;·&nbsp;<span style={{ color: "#ff6040" }}>⊕</span> +λ &nbsp;·&nbsp;<span style={{ color: "#4064ff" }}>⊖</span> −λ &nbsp;·&nbsp; <span style={{ color: "rgba(220,220,220,0.55)" }}>WHITE = CCW DIRECTION</span>
+          <p style={{ margin: "8px 0 0", fontSize: "0.85rem", color: C.grey, textAlign: "center", maxWidth: `${W}px` }}>
+            {ltype === "free" ? "Click and drag to draw; release to close." : "Drag the surface to move it."}
+            {" "}<span style={{ color: C.red, fontWeight: 700 }}>⊕</span> +λ &nbsp;·&nbsp;<span style={{ color: C.accent, fontWeight: 700 }}>⊖</span> −λ &nbsp;·&nbsp; teal arrows = Ē &nbsp;·&nbsp; arrowhead on the outline = counterclockwise
           </p>
         </div>
-        <div style={{ flex: 1, minWidth: "260px", padding: "14px", display: "flex", flexDirection: "column", gap: "11px", borderLeft: "1px solid rgba(255,140,30,0.1)" }}>
+        <div style={{ flex: 1, minWidth: "280px", padding: "14px", display: "flex", flexDirection: "column", gap: "12px" }}>
           <div style={card}>
-            <p style={sh}>01 · Charge Setup</p>
-            <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+            <h2 style={sh}>01 · Charge Setup</h2>
+            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
               {Object.entries(CFGS).map(([k, v]) => (
-                <button key={k} style={{ ...mkBtn(cfgKey === k), textAlign: "left", padding: "7px 10px" }} onClick={() => { setCfgKey(k); setRevealed(false); }}>
-                  <span style={{ display: "block" }}>{v.label}</span>
-                  <span style={{ display: "block", fontSize: "9px", color: cfgKey === k ? "rgba(255,160,48,0.55)" : "rgba(90,70,48,0.88)", marginTop: "2px" }}>{v.sub}</span>
+                <button key={k} aria-pressed={cfgKey === k} style={{ ...mkBtn(cfgKey === k), textAlign: "left", padding: "8px 11px" }} onClick={() => { setCfgKey(k); setRevealed(false); }}>
+                  <span style={{ display: "block" }}>{tick(cfgKey === k)}{v.label}</span>
+                  <span style={{ display: "block", fontSize: "0.82rem", fontWeight: 400, color: cfgKey === k ? C.paper : C.grey, marginTop: "2px" }}>{v.sub}</span>
                 </button>
               ))}
             </div>
           </div>
           <div style={card}>
-            <p style={sh}>02 · Gaussian Surface</p>
+            <h2 style={sh}>02 · Gaussian Surface</h2>
             <div style={{ display: "flex", gap: "6px", marginBottom: "10px", flexWrap: "wrap" }}>
               {[{ key: "circle", label: "Circle" }, { key: "rect", label: "Rectangle" }, { key: "free", label: "✏ Freehand" }].map(({ key, label }) => (
-                <button key={key} style={mkBtn(ltype === key)} onClick={() => { setLtype(key); setRevealed(false); setFreePts([]); setDrawPtsC([]); }}>{label}</button>
+                <button key={key} aria-pressed={ltype === key} style={mkBtn(ltype === key)} onClick={() => { setLtype(key); setRevealed(false); setFreePts([]); setDrawPtsC([]); }}>{tick(ltype === key)}{label}</button>
               ))}
             </div>
             {ltype === "free" && (
               <div style={{ marginBottom: "4px" }}>
-                <div style={{ fontSize: "10px", lineHeight: 1.75, color: "rgba(255,215,0,0.50)", marginBottom: "6px" }}>
-                  {drawing ? "✏ drawing… release to close" : hasFreeLoop ? "✓ surface drawn — draw again to replace" : "Click & drag to sketch any closed surface. The flux integral is computed regardless of shape."}
+                <div style={{ ...note, marginBottom: "6px" }} aria-live="polite">
+                  {drawing ? "✏ Drawing… release to close." : hasFreeLoop ? "✓ Surface drawn. Draw again to replace it." : "Click and drag to sketch any closed surface. The flux integral is computed regardless of shape."}
                 </div>
-                {hasFreeLoop && <button style={{ ...mkBtn(false), fontSize: "9px", padding: "4px 8px", borderColor: "rgba(255,100,100,0.28)", color: "rgba(255,107,107,0.7)" }} onClick={() => { setFreePts([]); setRevealed(false); }}>✕ clear surface</button>}
+                {hasFreeLoop && <button style={{ ...mkBtn(false), borderColor: C.red, color: C.red, fontSize: "0.85rem" }} onClick={() => { setFreePts([]); setRevealed(false); }}>✕ Clear surface</button>}
               </div>
             )}
             {ltype !== "free" && [
@@ -374,61 +386,62 @@ function GaussLab() {
               { label: ltype === "circle" ? "Radius" : "Half-Width", val: rw, fn: setRw, min: 0.4, max: 4.5 },
               ...(ltype === "rect" ? [{ label: "Half-Height", val: rh, fn: setRh, min: 0.4, max: 4.5 }] : []),
             ].map(({ label, val, fn, min, max }) => (
-              <div key={label} style={{ marginBottom: "6px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "10px", color: "rgba(200,165,110,0.5)", marginBottom: "3px" }}><span>{label}</span><span style={{ color: "#ffd700" }}>{val.toFixed(1)}</span></div>
-                <input type="range" min={min} max={max} step="0.1" value={val} style={{ width: "100%", accentColor: "#ffa030" }} onChange={e => fn(+e.target.value)} />
+              <div key={label} style={{ marginBottom: "8px" }}>
+                <label style={{ display: "flex", justifyContent: "space-between", fontSize: "0.9rem", color: C.ink, marginBottom: "2px" }}><span>{label}</span><span style={{ fontWeight: 700 }}>{val.toFixed(1)}</span>
+                </label>
+                <input type="range" aria-label={label} min={min} max={max} step="0.1" value={val} style={{ width: "100%" }} onChange={e => fn(+e.target.value)} />
               </div>
             ))}
           </div>
           <div style={card}>
-            <p style={sh}>03 · Enclosed Lines of Charge</p>
+            <h2 style={sh}>03 · Enclosed Lines of Charge</h2>
             {(ltype !== "free" || hasFreeLoop) ? (
               <>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                   {encInfo.map((c, i) => {
                     const isIn = c.inside, pos = c.q > 0;
-                    return <div key={i} style={{ padding: "5px 9px", borderRadius: "2px", fontSize: "10px", background: isIn ? (pos ? "rgba(255,120,40,0.13)" : "rgba(40,100,255,0.13)") : "rgba(60,45,30,0.3)", border: `1px solid ${isIn ? (pos ? "rgba(255,120,40,0.38)" : "rgba(40,100,255,0.38)") : "rgba(90,70,48,0.28)"}`, color: isIn ? (pos ? "#ff8040" : "#4080ff") : "#4a3520" }}>
+                    return <div key={i} style={{ padding: "5px 10px", borderRadius: "3px", fontSize: "0.9rem", color: C.ink, background: isIn ? (pos ? C.tintred : C.tintblue) : C.paper, border: `2px ${isIn ? "solid" : "dashed"} ${isIn ? (pos ? C.red : C.accent) : C.gridline}` }}>
                       {c.q > 0 ? "⊕" : "⊖"}&nbsp; Line {i + 1}:&nbsp;<strong>{isIn ? "✓ enclosed" : "— outside"}</strong>
                     </div>;
                   })}
                 </div>
-                {charges.length > 1 && <p style={{ margin: "8px 0 0", fontSize: "11px", color: "rgba(200,165,110,0.52)" }}>Net λ<sub>enc</sub>: <span style={{ color: "#ffd700", fontWeight: "bold" }}>{netQ >= 0 ? "+" : ""}{netQ} λ</span></p>}
+                {charges.length > 1 && <p style={{ margin: "8px 0 0", ...note }}>Net λ<sub>enc</sub>: <strong>{netQ >= 0 ? "+" : "−"}{Math.abs(netQ)} λ</strong></p>}
               </>
-            ) : <p style={{ margin: 0, fontSize: "10px", color: "rgba(130,100,60,0.55)" }}>{drawing ? "Drawing…" : "Draw a surface to see enclosure status"}</p>}
+            ) : <p style={{ margin: 0, ...note, color: C.grey }}>{drawing ? "Drawing…" : "Draw a surface to see what it encloses."}</p>}
           </div>
           <div style={card}>
-            <p style={sh}>04 · Predict & Verify</p>
-            <p style={{ margin: "0 0 8px", fontSize: "10px", color: "rgba(200,165,110,0.48)", lineHeight: 1.7 }}>Before revealing: what do you expect ∮ E · n̂ dl / (λ/ε₀) to equal?</p>
-            <input type="text" placeholder="your prediction…" value={pred}
-              style={{ width: "100%", boxSizing: "border-box", background: "rgba(0,0,0,0.45)", border: "1px solid rgba(255,140,30,0.32)", color: "#ffd700", padding: "8px 10px", fontSize: "14px", fontFamily: "'Courier New',monospace", borderRadius: "2px", outline: "none" }}
+            <h2 style={sh}>04 · Predict & Verify</h2>
+            <label htmlFor="pred" style={{ display: "block", margin: "0 0 8px", ...note }}>Before revealing: what do you expect ∮ E · n̂ dl / (λ/ε₀) to equal?</label>
+            <input id="pred" type="text" placeholder="your prediction" value={pred}
+              style={{ width: "100%", boxSizing: "border-box", background: C.paper, border: `2px solid ${C.grey}`, color: C.ink, padding: "8px 10px", fontSize: "1rem", fontFamily: FONT, borderRadius: "3px" }}
               onChange={e => { setPred(e.target.value); setRevealed(false); }} />
             <button disabled={!canReveal}
-              style={{ width: "100%", padding: "9px", marginTop: "8px", background: "rgba(255,215,0,0.08)", border: "1px solid rgba(255,215,0,0.36)", color: canReveal ? "#ffd700" : "rgba(255,215,0,0.22)", cursor: canReveal ? "pointer" : "not-allowed", fontSize: "10px", letterSpacing: "2.5px", borderRadius: "2px", fontFamily: "'Courier New',monospace" }}
+              style={{ width: "100%", padding: "10px", marginTop: "8px", background: canReveal ? C.accent : C.paper, border: `2px solid ${canReveal ? C.accent : C.gridline}`, color: canReveal ? C.paper : C.grey, cursor: canReveal ? "pointer" : "not-allowed", fontSize: "0.95rem", fontWeight: 700, letterSpacing: "0.08em", borderRadius: "3px", fontFamily: FONT }}
               onClick={() => setRevealed(true)}>▶ REVEAL RESULT</button>
             {revealed && result !== null && (
-              <div style={{ marginTop: "12px", padding: "14px 12px", background: "rgba(0,0,0,0.38)", borderRadius: "3px", textAlign: "center" }}>
-                <div style={{ fontSize: "46px", fontWeight: "bold", color: resColor, lineHeight: 1, letterSpacing: "-1px" }}>{resRnd >= 0 ? "+" : ""}{resRnd.toFixed(3)}</div>
-                <div style={{ fontSize: "10px", color: "rgba(200,165,110,0.4)", marginTop: "5px", letterSpacing: "1px" }}>∮ E · n̂ dl &nbsp;/&nbsp; (λ/ε₀)</div>
-                <div style={{ marginTop: "10px", padding: "8px", background: `rgba(${isNearInt ? "255,180,48" : "255,80,80"},0.08)`, borderRadius: "2px", border: `1px solid rgba(${isNearInt ? "255,180,48" : "255,80,80"},0.2)` }}>
-                  <span style={{ fontSize: "13px", color: resColor }}>≈ <span style={{ fontSize: "20px", fontWeight: "bold" }}>{netQ >= 0 ? "+" : ""}{netQ}</span> × (λ/ε₀)</span>
+              <div role="status" style={{ marginTop: "12px", padding: "14px 12px", background: isNearInt ? C.tintteal : C.tintred, border: `2px solid ${isNearInt ? C.teal : C.red}`, borderLeftWidth: "6px", borderRadius: "3px", textAlign: "center" }}>
+                <div style={{ fontSize: "2.6rem", fontWeight: 700, color: isNearInt ? C.teal : C.red, lineHeight: 1 }}>{resRnd >= 0 ? "+" : "−"}{Math.abs(resRnd).toFixed(3)}</div>
+                <div style={{ fontSize: "0.88rem", color: C.ink, marginTop: "6px" }}>∮ E · n̂ dl &nbsp;/&nbsp; (λ/ε₀)</div>
+                <div style={{ marginTop: "10px", padding: "8px", background: C.paper, borderRadius: "3px", border: `1px solid ${C.gridline}` }}>
+                  <span style={{ fontSize: "1rem", color: C.ink }}>≈ <span style={{ fontSize: "1.3rem", fontWeight: 700 }}>{netQ >= 0 ? "+" : "−"}{Math.abs(netQ)}</span> × (λ/ε₀)</span>
                 </div>
                 {ltype === "circle" && Math.abs(netQ) >= 1 && isNearInt && (
-                  <div style={{ marginTop: "10px", padding: "10px", background: "rgba(255,160,40,0.06)", border: "1px solid rgba(255,160,40,0.18)", borderRadius: "2px", textAlign: "left" }}>
-                    <div style={{ fontSize: "9px", color: "#ffa030", letterSpacing: "1.5px", marginBottom: "6px" }}>DERIVE E</div>
-                    <div style={{ fontSize: "10px", color: "rgba(200,165,110,0.7)", lineHeight: 1.9 }}>
+                  <div style={{ marginTop: "10px", padding: "10px", background: C.paper, border: `1px solid ${C.accent}`, borderRadius: "3px", textAlign: "left" }}>
+                    <div style={{ fontSize: "0.8rem", fontWeight: 700, color: C.accent, letterSpacing: "0.08em", marginBottom: "6px" }}>DERIVE E</div>
+                    <div style={{ ...note, lineHeight: 1.9 }}>
                       Surface circumference = 2πr = 2π × {rw.toFixed(1)} μm<br />
                       ∮ E · n̂ dl = E × 2πr = {netQ} × (λ/ε₀)<br />
                       ∴ E = {netQ} × (λ/ε₀) / (2π × {rw.toFixed(1)} μm)
                     </div>
                   </div>
                 )}
-                {pred && <div style={{ marginTop: "10px", fontSize: "10px", color: "rgba(200,165,110,0.38)", borderTop: "1px solid rgba(200,165,110,0.1)", paddingTop: "8px" }}>your prediction: <span style={{ color: "rgba(255,215,0,0.72)" }}>{pred}</span></div>}
-                {!isNearInt && <div style={{ marginTop: "8px", fontSize: "9px", color: "#ff6060" }}>⚠ Non-integer — surface may be crossing a charge</div>}
+                {pred && <div style={{ marginTop: "10px", fontSize: "0.9rem", color: C.ink, borderTop: `1px solid ${C.gridline}`, paddingTop: "8px" }}>Your prediction: <strong>{pred}</strong></div>}
+                {!isNearInt && <div style={{ marginTop: "8px", fontSize: "0.9rem", fontWeight: 700, color: C.red }}>⚠ Not a whole number: the surface may be crossing a line of charge.</div>}
               </div>
             )}
           </div>
-          <div style={{ fontSize: "9px", color: "rgba(130,100,60,0.38)", lineHeight: 1.8, padding: "0 2px" }}>
-            Integral: ∮ E · n̂_out dl = ∮ (E_x dy − E_y dx). Units: λ/(2πε₀) = 1 per line. Result / 2π → integer = net enclosed lines. Freehand paths resampled to N=360 pts.
+          <div style={{ fontSize: "0.82rem", color: C.grey, lineHeight: 1.7, padding: "0 2px" }}>
+            Integral: ∮ E · n̂_out dl = ∮ (E_x dy − E_y dx). Units: λ/(2πε₀) = 1 per line. Result / 2π → integer = net enclosed lines. Freehand paths resampled to N = 360 points.
           </div>
         </div>
       </div>

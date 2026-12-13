@@ -5,36 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Electric Dipole · Interactive Lab — PHYS-282</title>
 <style>
+  /* Palette from pedagogy-accessible.sty (M. Patterson), WCAG 2.1 AA. Ratios are listed in the PR. */
+  :root { --paper:#FFFFFF; --ink:#16202B; --accent:#1F4E9C; --accent-dk:#163A75; --teal:#0F6E63; --red:#A32020; --grey:#5A6570; --gridline:#7A8691; --tintblue:#EEF3FA; --tintteal:#E9F3F1; --tintred:#FBEDED; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0a0f1a; color: #c0a880; font-family: 'Courier New', monospace; min-height: 100vh; }
-  .bar { padding: 11px 18px; border-bottom: 1px solid rgba(255,140,30,0.18); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .bar h1 { font-weight: normal; font-size: 13px; color: #ffa030; letter-spacing: 3px; text-transform: uppercase; }
-  .bar span { font-size: 11px; color: rgba(200,170,130,0.45); }
+  body { background: var(--paper); color: var(--ink); font-family: "Fira Sans", "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.55; min-height: 100vh; }
+  a { color: var(--accent); text-decoration: underline; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .bar { padding: 12px 18px; background: var(--ink); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .bar h1 { font-weight: 700; font-size: 1.05rem; color: var(--paper); letter-spacing: 0.12em; text-transform: uppercase; }
+  .bar span { font-size: 0.9rem; color: var(--paper); }
   .wrap { display: flex; flex-wrap: wrap; }
   .left { padding: 14px; flex-shrink: 0; max-width: 100%; }
-  .right { flex: 1; min-width: 280px; padding: 14px; display: flex; flex-direction: column; gap: 11px; border-left: 1px solid rgba(255,140,30,0.1); }
-  canvas { display: block; border: 1px solid rgba(255,140,30,0.18); max-width: 100%; touch-action: none; }
+  .right { flex: 1; min-width: 300px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  canvas { display: block; border: 1px solid var(--gridline); max-width: 100%; touch-action: none; }
   #field { cursor: crosshair; }
-  .hint { margin: 5px 0 12px; font-size: 8.5px; color: rgba(180,140,80,0.45); text-align: center; letter-spacing: 1.2px; }
-  .card { background: rgba(255,140,30,0.04); border: 1px solid rgba(255,140,30,0.15); border-radius: 3px; padding: 12px; }
-  .sh { margin: 0 0 10px; font-size: 9px; color: #ffa030; letter-spacing: 2.5px; text-transform: uppercase; }
-  .row { display: flex; justify-content: space-between; font-size: 10px; color: rgba(200,165,110,0.6); margin-bottom: 3px; }
-  .row b { color: #ffd700; font-weight: normal; }
-  input[type=range] { width: 100%; accent-color: #ffa030; margin-bottom: 7px; }
-  button { padding: 5px 9px; font-size: 10px; font-family: 'Courier New', monospace; letter-spacing: 0.8px; background: transparent; border: 1px solid rgba(255,140,30,0.35); color: #c09060; cursor: pointer; border-radius: 2px; }
-  button:hover { background: rgba(255,140,30,0.12); color: #ffa030; }
-  .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
-  table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+  .hint { margin: 8px 0 14px; font-size: 0.85rem; color: var(--ink); max-width: 460px; }
+  .card { background: var(--paper); border: 1px solid var(--gridline); border-radius: 4px; padding: 14px; }
+  .card.head { background: var(--tintblue); border: 2px solid var(--accent); }
+  .sh { margin: 0 0 10px; font-size: 0.85rem; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+  .row { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--ink); margin-bottom: 2px; }
+  .row b { color: var(--ink); font-weight: 700; }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin-bottom: 8px; }
+  input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 1.05em; height: 1.05em; margin-right: 6px; vertical-align: -0.15em; }
+  .chk { display: block; font-size: 0.9rem; margin: 3px 0; cursor: pointer; }
+  button { padding: 7px 11px; font-size: 0.88rem; font-family: inherit; font-weight: 700; letter-spacing: 0.04em; background: var(--paper); border: 2px solid var(--accent); color: var(--accent); cursor: pointer; border-radius: 3px; }
+  button:hover { background: var(--tintblue); }
+  button.go { background: var(--accent); color: var(--paper); }
+  button.go:hover { background: var(--accent-dk); border-color: var(--accent-dk); }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
   td { padding: 2px 4px; }
-  td.n { text-align: right; color: #e8d0a8; }
-  .note { font-size: 10px; line-height: 1.7; color: rgba(200,165,110,0.65); margin-top: 6px; }
-  .q { font-size: 10.5px; line-height: 1.7; color: rgba(220,190,140,0.85); margin-bottom: 6px; }
-  .opts label { display: block; font-size: 10.5px; margin: 2px 0; cursor: pointer; }
-  .fb { margin-top: 8px; padding: 8px 10px; font-size: 10.5px; line-height: 1.7; border-radius: 2px; display: none; }
-  .fb.ok { display: block; background: rgba(255,180,48,0.08); border: 1px solid rgba(255,180,48,0.3); color: #ffd27a; }
-  .fb.no { display: block; background: rgba(255,80,80,0.07); border: 1px solid rgba(255,80,80,0.3); color: #ff9a8a; }
-  .legend { font-size: 9px; letter-spacing: 1px; color: rgba(200,165,110,0.6); text-align: center; margin-top: 5px; line-height: 1.8; }
-  .foot { font-size: 9px; color: rgba(160,125,80,0.5); line-height: 1.8; padding: 0 2px; }
+  td.n { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+  td.h { color: var(--grey); }
+  .note { font-size: 0.9rem; line-height: 1.6; color: var(--ink); margin-top: 6px; }
+  .q { font-size: 1rem; line-height: 1.65; color: var(--ink); margin-bottom: 6px; }
+  fieldset.opts { border: 0; }
+  .opts label { display: block; font-size: 0.95rem; margin: 4px 0; cursor: pointer; }
+  .fb { margin-top: 10px; padding: 10px 12px; font-size: 0.93rem; line-height: 1.65; color: var(--ink); border-radius: 3px; display: none; }
+  .fb.ok { display: block; background: var(--tintteal); border: 2px solid var(--teal); border-left-width: 6px; }
+  .fb.no { display: block; background: var(--tintred); border: 2px solid var(--red); border-left-width: 6px; }
+  .fb .verdict { font-weight: 700; }
+  .fb.ok .verdict { color: var(--teal); }
+  .fb.no .verdict { color: var(--red); }
+  .fb b { color: var(--ink); }
+  .legend { font-size: 0.85rem; color: var(--ink); margin-top: 8px; line-height: 1.7; max-width: 460px; }
+  .k-red { color: var(--red); font-weight: 700; } .k-blue { color: var(--accent); font-weight: 700; } .k-grey { color: var(--grey); font-weight: 700; } .k-ink { color: var(--ink); font-weight: 700; }
+  .foot { font-size: 0.82rem; color: var(--grey); line-height: 1.7; padding: 0 2px 18px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -44,27 +61,28 @@
 </div>
 <div class="wrap">
   <div class="left">
-    <canvas id="field" width="460" height="460"></canvas>
-    <p class="hint">CLICK OR DRAG TO MOVE THE OBSERVATION POINT ·
-      <span style="color:#ff6040">Ē₊</span> FROM +q · <span style="color:#4c8cff">Ē₋</span> FROM −q · <span style="color:#ffd700">Ē<sub>NET</sub></span> · GRID = 1 cm<br><span style="color:#ff8264">━ +V</span> / <span style="color:#789bff">━ −V</span> / <span style="color:#ddd">┅ 0 V</span> EQUIPOTENTIALS</p>
-    <canvas id="plot" width="460" height="270"></canvas>
-    <p class="legend">|E| vs DISTANCE r FROM DIPOLE CENTRE (log–log)<br>
-      <span style="color:#ffa030">━ on axis (exact)</span> · <span style="color:#ffa030">┅ 2kqs/r³</span> ·
-      <span style="color:#4c8cff">━ bisector (exact)</span> · <span style="color:#4c8cff">┅ kqs/r³</span> ·
-      <span style="color:#8a8a8a">┅ single charge kq/r²</span> · <span style="color:#ffd700">● your point</span></p>
+    <canvas id="field" width="460" height="460" role="img" aria-label="Dipole field map. The positive charge is above the negative charge on the vertical axis. Arrows at the observation point show the field from each charge and the net field; their values are listed in the table under 02 · Field at the Observation Point."></canvas>
+    <p class="hint">Click or drag to move the observation point (ringed). Each arrow is labelled on the canvas:
+      <span class="k-red">E+</span> from +q (red, solid) · <span class="k-blue">E−</span> from −q (blue, dashed) · <span class="k-ink">Enet</span> (black, thick). Grid lines every 2 cm, tick marks every 1 cm.<br>
+      Equipotentials: <span class="k-red">━ solid red = +V</span> · <span class="k-blue">╍ dashed blue = −V</span> · <span class="k-ink">┅ dotted black = 0 V</span>.</p>
+    <canvas id="plot" width="460" height="270" role="img" aria-label="Log-log plot of field strength versus distance from the dipole centre, on the axis and on the perpendicular bisector, with the far-field approximations and a single point charge for comparison. Each curve is labelled at its right end."></canvas>
+    <p class="legend">|E| vs distance r from the dipole centre (log–log). Curves are labelled on the plot.<br>
+      <span class="k-red">on axis</span>: solid = exact, dashed = 2kqs/r³ ·
+      <span class="k-blue">bisector</span>: solid = exact, dashed = kqs/r³ ·
+      <span class="k-grey">single charge kq/r²</span>: dotted · <span class="k-ink">● your point</span></p>
   </div>
   <div class="right">
     <div class="card">
-      <p class="sh">01 · Dipole Setup</p>
+      <h2 class="sh">01 · Dipole Setup</h2>
       <div class="row"><span>Charge q</span><b id="qv"></b></div>
-      <input id="q" type="range" min="1" max="20" step="0.5" value="5">
+      <input id="q" aria-label="Charge q" type="range" min="1" max="20" step="0.5" value="5">
       <div class="row"><span>Separation s</span><b id="sv"></b></div>
-      <input id="s" type="range" min="0.4" max="6" step="0.1" value="2">
+      <input id="s" aria-label="Separation s" type="range" min="0.4" max="6" step="0.1" value="2">
       <div class="row"><span>Arrow scale (one scale for every arrow)</span><b id="scv"></b></div>
-      <input id="sc" type="range" min="1.5" max="5.5" step="0.05" value="3">
-      <label style="font-size:10px"><input id="grid" type="checkbox" checked> show background field directions</label><br>
-      <label style="font-size:10px"><input id="vcont" type="checkbox" checked> show voltage contours (equipotentials)</label><br>
-      <label style="font-size:10px"><input id="vshade" type="checkbox"> shade by voltage (red = +V, blue = −V)</label>
+      <input id="sc" aria-label="Arrow scale" type="range" min="1.5" max="5.5" step="0.05" value="3">
+      <label class="chk"><input id="grid" type="checkbox" checked> show background field directions</label>
+      <label class="chk"><input id="vcont" type="checkbox" checked> show voltage contours (equipotentials)</label>
+      <label class="chk"><input id="vshade" type="checkbox"> shade by voltage (light red = +V, light blue = −V; the contour line styles show the same thing)</label>
       <p class="note" id="vlev"></p>
       <div class="btns">
         <button id="snapAxis">Put point on axis</button>
@@ -73,97 +91,97 @@
       <p class="note">+q sits at y = +s/2, −q at y = −s/2, so the dipole moment p = qs points up (from − to +). Ē crosses every equipotential at a right angle, pointing from high V toward low V.</p>
     </div>
     <div class="card">
-      <p class="sh">02 · Field at the Observation Point</p>
+      <h2 class="sh">02 · Field at the Observation Point</h2>
       <table id="ro"></table>
       <p class="note" id="where"></p>
     </div>
     <div class="card" id="P1">
-      <p class="sh">03 · Predict, then Check — 1</p>
+      <h2 class="sh">03 · Predict, then Check — 1</h2>
       <p class="q">The observation point is on the perpendicular bisector, to the right of the dipole (p points up). Which way does Ē<sub>net</sub> point?</p>
-      <div class="opts">
+      <fieldset class="opts"><legend class="sr-only">Choose one prediction</legend>
         <label><input type="radio" name="p1" value="a"> Up, along p</label>
         <label><input type="radio" name="p1" value="b"> Down, opposite p</label>
         <label><input type="radio" name="p1" value="c"> Right, away from the dipole</label>
         <label><input type="radio" name="p1" value="d"> Left, toward the dipole</label>
-      </div>
-      <div class="btns"><button id="c1">▶ CHECK</button></div>
-      <div class="fb" id="f1"></div>
+      </fieldset>
+      <div class="btns"><button class="go" id="c1">▶ CHECK</button></div>
+      <div class="fb" id="f1" role="status" aria-live="polite"></div>
     </div>
     <div class="card" id="P2">
-      <p class="sh">04 · Predict, then Check — 2</p>
+      <h2 class="sh">04 · Predict, then Check — 2</h2>
       <p class="q">On the axis, far from a small dipole (s = 1 cm), you move from r = 6 cm to r = 12 cm. The field becomes…</p>
-      <div class="opts">
+      <fieldset class="opts"><legend class="sr-only">Choose one prediction</legend>
         <label><input type="radio" name="p2" value="a"> ½ as strong</label>
         <label><input type="radio" name="p2" value="b"> ¼ as strong</label>
         <label><input type="radio" name="p2" value="c"> ⅛ as strong</label>
         <label><input type="radio" name="p2" value="d"> 1/16 as strong</label>
-      </div>
-      <div class="btns"><button id="c2">▶ CHECK</button></div>
-      <div class="fb" id="f2"></div>
+      </fieldset>
+      <div class="btns"><button class="go" id="c2">▶ CHECK</button></div>
+      <div class="fb" id="f2" role="status" aria-live="polite"></div>
     </div>
     <div class="card" id="P3">
-      <p class="sh">05 · Predict, then Check — 3</p>
+      <h2 class="sh">05 · Predict, then Check — 3</h2>
       <p class="q">Now stand on the axis only r = 2s from the centre — not really "r ≫ s". Compared with the exact superposition answer, the shortcut E<sub>∥</sub> = (1/4πε₀)·2qs/r³ is…</p>
-      <div class="opts">
+      <fieldset class="opts"><legend class="sr-only">Choose one prediction</legend>
         <label><input type="radio" name="p3" value="a"> Too small</label>
         <label><input type="radio" name="p3" value="b"> Too large</label>
         <label><input type="radio" name="p3" value="c"> Within 1% — still fine</label>
-      </div>
-      <div class="btns"><button id="c3">▶ CHECK</button></div>
-      <div class="fb" id="f3"></div>
+      </fieldset>
+      <div class="btns"><button class="go" id="c3">▶ CHECK</button></div>
+      <div class="fb" id="f3" role="status" aria-live="polite"></div>
     </div>
-    <div class="card" style="border-color:rgba(255,215,0,0.35)">
-      <p class="sh" style="color:#ffd700">Worksheet · Voltage &amp; Equipotentials</p>
+    <div class="card head">
+      <h2 class="sh">Worksheet · Voltage &amp; Equipotentials</h2>
       <p class="note" style="margin-top:0">Turn on the voltage contours (01 · Dipole Setup). For each question, commit to a prediction first, then press CHECK. The page moves the observation point for you.</p>
     </div>
     <div class="card" id="V1">
-      <p class="sh">06 · Voltage Worksheet — 1</p>
+      <h2 class="sh">06 · Voltage Worksheet — 1</h2>
       <p class="q">What is the electric potential V at points on the perpendicular bisector of the dipole?</p>
-      <div class="opts">
+      <fieldset class="opts"><legend class="sr-only">Choose one prediction</legend>
         <label><input type="radio" name="v1" value="a"> Positive</label>
         <label><input type="radio" name="v1" value="b"> Zero</label>
         <label><input type="radio" name="v1" value="c"> Negative</label>
         <label><input type="radio" name="v1" value="d"> It depends on how far you are from the dipole</label>
-      </div>
-      <div class="btns"><button id="cv1">▶ CHECK</button></div>
-      <div class="fb" id="fv1"></div>
+      </fieldset>
+      <div class="btns"><button class="go" id="cv1">▶ CHECK</button></div>
+      <div class="fb" id="fv1" role="status" aria-live="polite"></div>
     </div>
     <div class="card" id="V2">
-      <p class="sh">07 · Voltage Worksheet — 2</p>
+      <h2 class="sh">07 · Voltage Worksheet — 2</h2>
       <p class="q">V = 0 on the bisector. Is Ē also zero there?</p>
-      <div class="opts">
+      <fieldset class="opts"><legend class="sr-only">Choose one prediction</legend>
         <label><input type="radio" name="v2" value="a"> Yes — if V = 0, then Ē = 0</label>
         <label><input type="radio" name="v2" value="b"> No — Ē is nonzero and points along p (up)</label>
         <label><input type="radio" name="v2" value="c"> No — Ē is nonzero and points opposite p (down)</label>
-      </div>
-      <div class="btns"><button id="cv2">▶ CHECK</button></div>
-      <div class="fb" id="fv2"></div>
+      </fieldset>
+      <div class="btns"><button class="go" id="cv2">▶ CHECK</button></div>
+      <div class="fb" id="fv2" role="status" aria-live="polite"></div>
     </div>
     <div class="card" id="V3">
-      <p class="sh">08 · Voltage Worksheet — 3</p>
+      <h2 class="sh">08 · Voltage Worksheet — 3</h2>
       <p class="q">At any point, how does Ē point relative to the equipotential contour passing through that point?</p>
-      <div class="opts">
+      <fieldset class="opts"><legend class="sr-only">Choose one prediction</legend>
         <label><input type="radio" name="v3" value="a"> Parallel to (along) the contour</label>
         <label><input type="radio" name="v3" value="b"> Perpendicular to the contour, toward higher V</label>
         <label><input type="radio" name="v3" value="c"> Perpendicular to the contour, toward lower V</label>
         <label><input type="radio" name="v3" value="d"> No fixed relationship</label>
-      </div>
-      <div class="btns"><button id="cv3">▶ CHECK</button></div>
-      <div class="fb" id="fv3"></div>
+      </fieldset>
+      <div class="btns"><button class="go" id="cv3">▶ CHECK</button></div>
+      <div class="fb" id="fv3" role="status" aria-live="polite"></div>
     </div>
     <div class="card" id="V4">
-      <p class="sh">09 · Voltage Worksheet — 4</p>
+      <h2 class="sh">09 · Voltage Worksheet — 4</h2>
       <p class="q">Where equal-step equipotential contours (say 10 V apart) are packed closest together, the field is…</p>
-      <div class="opts">
+      <fieldset class="opts"><legend class="sr-only">Choose one prediction</legend>
         <label><input type="radio" name="v4" value="a"> Weakest</label>
         <label><input type="radio" name="v4" value="b"> Strongest</label>
         <label><input type="radio" name="v4" value="c"> Zero</label>
         <label><input type="radio" name="v4" value="d"> Spacing tells you nothing about |E|</label>
-      </div>
-      <div class="btns"><button id="cv4">▶ CHECK</button></div>
-      <div class="fb" id="fv4"></div>
+      </fieldset>
+      <div class="btns"><button class="go" id="cv4">▶ CHECK</button></div>
+      <div class="fb" id="fv4" role="status" aria-live="polite"></div>
     </div>
-    <div class="foot">Exact fields use the point-charge formula Ē = (1/4πε₀)·q/|r|²·r̂ for each charge, then add them as vectors. 1/4πε₀ = 8.99 × 10⁹ N·m²/C². The field arrows' tails sit at the observation point. Background arrows show direction only. Arrows longer than 9 cm are clipped and marked with a bar. Potential V = Σ (1/4πε₀)·q/r with V = 0 infinitely far away; contours are traced with marching squares on a 4-px grid.</div>
+    <div class="foot">Exact fields use the point-charge formula Ē = (1/4πε₀)·q/|r|²·r̂ for each charge, then add them as vectors. 1/4πε₀ = 8.99 × 10⁹ N·m²/C². The field arrows' tails sit at the observation point. Background arrows show direction only. Arrows longer than 9 cm are clipped and marked with a bar. Colors follow the pedagogy-accessible palette (WCAG 2.1 AA); line style and labels, not color alone, tell the arrows and contours apart. Potential V = Σ (1/4πε₀)·q/r with V = 0 infinitely far away; contours are traced with marching squares on a 4-px grid.</div>
   </div>
 </div>
 
@@ -171,6 +189,11 @@
 "use strict";
 // ── Constants & geometry ─────────────────────────────────────────────────────
 const K = 8.99e9;                    // 1/(4πε0), N·m²/C²
+// Palette (pedagogy-accessible.sty, WCAG 2.1 AA; contrast ratios in the PR)
+const C = { paper: "#FFFFFF", ink: "#16202B", accent: "#1F4E9C", teal: "#0F6E63", red: "#A32020", grey: "#5A6570", gridline: "#7A8691" };
+const FONT = '"Fira Sans", "Helvetica Neue", Helvetica, Arial, sans-serif';
+const crisp = v => Math.round(v) + 0.5;   // 1-px lines on whole pixels, so they are not blurred lighter
+const SHADE_MAX = 0.12;                   // max tint strength; keeps every line and label on the shading above AA
 const W = 460, H = 460, SPAN = 24;   // field view is ±12 cm
 const SC = W / SPAN;                 // px per cm
 const OX = W / 2, OY = H / 2;
@@ -228,8 +251,8 @@ function drawShade(ctx) {
   for (let cy = 0; cy < H; cy += B) for (let cx = 0; cx < W; cx += B) {
     const [x, y] = tP(cx + B / 2, cy + B / 2), V = potential(x, y), a = Math.abs(V);
     if (a < lo) continue;
-    const t = Math.min(1, Math.log10(a / lo) / span), al = (0.04 + 0.32 * t).toFixed(3);
-    ctx.fillStyle = V > 0 ? `rgba(255,96,64,${al})` : `rgba(64,100,255,${al})`;
+    const t = Math.min(1, Math.log10(a / lo) / span), al = (0.02 + (SHADE_MAX - 0.02) * t).toFixed(3);
+    ctx.fillStyle = V > 0 ? `rgba(163,32,32,${al})` : `rgba(31,78,156,${al})`;
     ctx.fillRect(cx, cy, B, B);
   }
 }
@@ -244,10 +267,11 @@ function drawContours(ctx) {
   }
   const pos = niceLevels(), levels = [0, ...pos, ...pos.map(v => -v)];
   const differ = (u, v) => (u > 0) === (v <= 0);
-  ctx.lineWidth = 1;
   for (const L of levels) {
-    ctx.strokeStyle = L > 0 ? "rgba(255,130,100,0.6)" : (L < 0 ? "rgba(120,155,255,0.6)" : "rgba(235,235,235,0.6)");
-    ctx.setLineDash(L === 0 ? [4, 3] : []);
+    // +V: solid red · −V: dashed blue · 0 V: dotted black, heavier. Line style carries the sign, not just color.
+    ctx.strokeStyle = L > 0 ? C.red : (L < 0 ? C.accent : C.ink);
+    ctx.lineWidth = L === 0 ? 2 : 1.4;
+    ctx.setLineDash(L === 0 ? [2, 3] : (L < 0 ? [6, 4] : []));
     ctx.beginPath();
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const a = vals[j][i] - L, b = vals[j][i + 1] - L, c = vals[j + 1][i + 1] - L, d = vals[j + 1][i] - L;
@@ -280,18 +304,26 @@ const nPerCm = () => 10 ** state.logScale;               // N/C represented by 1
 // ── Field canvas ─────────────────────────────────────────────────────────────
 const fcv = $("field"), fctx = fcv.getContext("2d");
 
-function arrow(ctx, x0, y0, x1, y1, color, width, head = 8) {
+function arrow(ctx, x0, y0, x1, y1, color, width, head = 8, dash = []) {
   const ang = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
   if (len < 0.5) return;
   const h = Math.min(head, len * 0.5);
   ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+  ctx.setLineDash(dash);
   ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - h * 0.6 * Math.cos(ang), y1 - h * 0.6 * Math.sin(ang)); ctx.stroke();
+  ctx.setLineDash([]);
   ctx.beginPath(); ctx.moveTo(x1, y1);
   ctx.lineTo(x1 - h * Math.cos(ang - 0.38), y1 - h * Math.sin(ang - 0.38));
   ctx.lineTo(x1 - h * Math.cos(ang + 0.38), y1 - h * Math.sin(ang + 0.38));
   ctx.closePath(); ctx.fill();
 }
-function fieldArrow(ctx, E, color, width) {
+// Canvas text with a white halo, so it stays readable where it crosses lines or shading
+function haloText(ctx, txt, x, y, color, font, align = "left") {
+  ctx.font = font; ctx.textAlign = align; ctx.lineJoin = "round";
+  ctx.strokeStyle = C.paper; ctx.lineWidth = 4; ctx.strokeText(txt, x, y);
+  ctx.fillStyle = color; ctx.fillText(txt, x, y);
+}
+function fieldArrow(ctx, E, color, width, dash = [], label = "") {
   // Tail at the observation point; length = |E| on one shared scale.
   const mag = Math.hypot(E[0], E[1]);
   let Lcm = mag / nPerCm(), clipped = false;
@@ -299,7 +331,8 @@ function fieldArrow(ctx, E, color, width) {
   const [x0, y0] = tC(state.ox, state.oy);
   const ux = E[0] / mag, uy = E[1] / mag;
   const x1 = x0 + ux * Lcm * SC, y1 = y0 - uy * Lcm * SC;
-  arrow(ctx, x0, y0, x1, y1, color, width, 10);
+  arrow(ctx, x0, y0, x1, y1, color, width, 11, dash);
+  if (label) haloText(ctx, label, x1 + ux * 8 - 6, y1 - uy * 8 + 4, color, `bold 13px ${FONT}`);
   if (clipped) {                                         // bar across the shaft = "clipped"
     const mx = x0 + ux * Lcm * SC * 0.7, my = y0 - uy * Lcm * SC * 0.7;
     ctx.strokeStyle = color; ctx.lineWidth = 2;
@@ -309,80 +342,85 @@ function fieldArrow(ctx, E, color, width) {
 
 function drawField() {
   const ctx = fctx;
-  ctx.fillStyle = "#0a0f1a"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
   if (state.shade) drawShade(ctx);
-  for (let g = -12; g <= 12; g++) {
+  // Grid lines every 2 cm (3.7:1), axes in ink, 1-cm tick marks along the axes
+  for (let g = -12; g <= 12; g += 2) {
+    if (g === 0) continue;
     const [gx] = tC(g, 0), [, gy] = tC(0, g);
-    ctx.lineWidth = g === 0 ? 1 : 0.5;
-    ctx.strokeStyle = g === 0 ? "rgba(160,100,50,0.45)" : (g % 2 ? "rgba(130,75,30,0.10)" : "rgba(130,75,30,0.2)");
-    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = C.gridline;
+    ctx.beginPath(); ctx.moveTo(crisp(gx), 0); ctx.lineTo(crisp(gx), H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, crisp(gy)); ctx.lineTo(W, crisp(gy)); ctx.stroke();
   }
-  ctx.font = "8px 'Courier New'"; ctx.fillStyle = "rgba(160,100,50,0.4)"; ctx.textAlign = "center";
-  for (let g = -10; g <= 10; g += 2) { if (!g) continue; const [gx] = tC(g, 0); ctx.fillText(g, gx, OY + 12); const [, gy] = tC(0, g); ctx.fillText(g, OX - 10, gy + 3); }
-  ctx.fillText("cm", W - 12, OY + 12);
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(OX, 0); ctx.lineTo(OX, H); ctx.moveTo(0, OY); ctx.lineTo(W, OY); ctx.stroke();
+  for (let g = -12; g <= 12; g++) {
+    if (!g) continue;
+    const [gx] = tC(g, 0), [, gy] = tC(0, g), t = g % 2 ? 3 : 5;
+    ctx.beginPath(); ctx.moveTo(gx, OY - t); ctx.lineTo(gx, OY + t); ctx.moveTo(OX - t, gy); ctx.lineTo(OX + t, gy); ctx.stroke();
+  }
+  for (let g = -10; g <= 10; g += 2) {
+    if (!g) continue;
+    const [gx] = tC(g, 0), [, gy] = tC(0, g), s = g < 0 ? "\u2212" + (-g) : String(g);
+    haloText(ctx, s, gx, OY + 17, C.ink, `11px ${FONT}`, "center");
+    haloText(ctx, s, OX - 9, gy + 4, C.ink, `11px ${FONT}`, "right");
+  }
+  haloText(ctx, "cm", W - 6, OY + 17, C.ink, `11px ${FONT}`, "right");
 
   if (state.contours) drawContours(ctx);
 
-  // Background field: direction only, brightness ~ log|E|
+  // Background field: direction only, teal, uniform weight (no transparency)
   if (state.grid) {
-    const pts = [];
     for (let x = -11; x <= 11; x += 1.5) for (let y = -11; y <= 11; y += 1.5) {
       const f = netField(x, y); if (!f) continue;
       const m = Math.hypot(f.net[0], f.net[1]); if (!m) continue;
-      pts.push([x, y, f.net[0] / m, f.net[1] / m, Math.log10(m)]);
-    }
-    const lo = Math.min(...pts.map(p => p[4])), hi = Math.max(...pts.map(p => p[4]));
-    for (const [x, y, ux, uy, lm] of pts) {
-      const a = 0.12 + 0.5 * (lm - lo) / ((hi - lo) || 1);
+      const ux = f.net[0] / m, uy = f.net[1] / m;
       const [cx, cy] = tC(x, y), L = 0.55 * SC;
-      arrow(ctx, cx - ux * L / 2, cy + uy * L / 2, cx + ux * L / 2, cy - uy * L / 2, `rgba(255,160,60,${a.toFixed(2)})`, 1, 4);
+      arrow(ctx, cx - ux * L / 2, cy + uy * L / 2, cx + ux * L / 2, cy - uy * L / 2, C.teal, 1.3, 5);
     }
   }
 
   // Dipole moment arrow and charges
   const [, ytop] = tC(0, state.s / 2), [, ybot] = tC(0, -state.s / 2);
-  ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(200,170,130,0.35)"; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(OX, 0); ctx.lineTo(OX, H); ctx.moveTo(0, OY); ctx.lineTo(W, OY); ctx.stroke(); ctx.setLineDash([]);
-  ctx.font = "9px 'Courier New'"; ctx.fillStyle = "rgba(200,170,130,0.5)"; ctx.textAlign = "left";
-  ctx.fillText("axis", OX + 4, 12); ctx.fillText("bisector", W - 56, OY - 5);
+  haloText(ctx, "axis", OX + 6, 14, C.ink, `12px ${FONT}`);
+  haloText(ctx, "bisector", W - 6, OY - 7, C.ink, `12px ${FONT}`, "right");
   for (const c of charges()) {
     const [cx, cy] = tC(c.x, c.y), pos = c.q > 0;
-    const rad = 6 + Math.min(6, Math.abs(c.q) * 0.3);
-    ctx.fillStyle = pos ? "#ff6040" : "#4064ff";
+    const rad = 7 + Math.min(6, Math.abs(c.q) * 0.3);
+    ctx.fillStyle = pos ? C.red : C.accent;
     ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 2 * Math.PI); ctx.fill();
-    ctx.fillStyle = "#0a0f1a"; ctx.font = "bold 12px 'Courier New'"; ctx.textAlign = "center";
-    ctx.fillText(pos ? "+" : "−", cx, cy + 4);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = C.paper; ctx.font = `bold 14px ${FONT}`; ctx.textAlign = "center";
+    ctx.fillText(pos ? "+" : "\u2212", cx, cy + 5);
   }
-  if (Math.abs(ytop - ybot) > 26) arrow(ctx, OX + 16, ybot, OX + 16, ytop, "rgba(220,220,220,0.7)", 1.5, 6);
-  ctx.fillStyle = "rgba(220,220,220,0.75)"; ctx.font = "10px 'Courier New'"; ctx.textAlign = "left";
-  ctx.fillText("p", OX + 20, (ytop + ybot) / 2 + 3);
+  if (Math.abs(ytop - ybot) > 26) arrow(ctx, OX + 18, ybot, OX + 18, ytop, C.ink, 1.8, 7);
+  haloText(ctx, "p", OX + 23, (ytop + ybot) / 2 + 4, C.ink, `italic bold 13px ${FONT}`);
 
-  // Field vectors at the observation point
+  // Field vectors at the observation point: E+ red solid, E− blue dashed, Enet black thick; each labelled
   const f = netField(state.ox, state.oy);
   const [ox, oy] = tC(state.ox, state.oy);
   if (f) {
-    ctx.setLineDash([2, 4]); ctx.strokeStyle = "rgba(200,170,130,0.25)"; ctx.lineWidth = 1;
+    ctx.setLineDash([2, 4]); ctx.strokeStyle = C.grey; ctx.lineWidth = 1;
     for (const c of charges()) { const [cx, cy] = tC(c.x, c.y); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ox, oy); ctx.stroke(); }
     ctx.setLineDash([]);
-    fieldArrow(ctx, f.plus, "rgba(255,96,64,0.9)", 2);
-    fieldArrow(ctx, f.minus, "rgba(76,140,255,0.9)", 2);
-    fieldArrow(ctx, f.net, "#ffd700", 3);
+    fieldArrow(ctx, f.plus, C.red, 2.5, [], "E+");
+    fieldArrow(ctx, f.minus, C.accent, 2.5, [7, 4], "E\u2212");
+    fieldArrow(ctx, f.net, C.ink, 3.5, [], "Enet");
   }
-  ctx.strokeStyle = "#ffd700"; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(ox, oy, 5, 0, 2 * Math.PI); ctx.stroke();
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(ox, oy, 6, 0, 2 * Math.PI); ctx.stroke();
   // Scale bar
-  ctx.fillStyle = "rgba(200,170,130,0.6)"; ctx.font = "9px 'Courier New'"; ctx.textAlign = "left";
-  ctx.strokeStyle = "rgba(200,170,130,0.6)"; ctx.lineWidth = 2;
+  ctx.fillStyle = C.paper; ctx.fillRect(4, H - 26, SC + 120, 22);
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.moveTo(10, H - 12); ctx.lineTo(10 + SC, H - 12); ctx.stroke();
-  ctx.fillText("= " + sci(nPerCm()) + " N/C", 14 + SC, H - 9);
+  haloText(ctx, "= " + sci(nPerCm()) + " N/C", 14 + SC, H - 8, C.ink, `12px ${FONT}`);
 }
 
 // ── Plot canvas ──────────────────────────────────────────────────────────────
 const pcv = $("plot"), pctx = pcv.getContext("2d");
 function drawPlot() {
-  const ctx = pctx, PW = pcv.width, PH = pcv.height, L = 52, R = 10, T = 10, B = 30;
-  ctx.fillStyle = "#0a0f1a"; ctx.fillRect(0, 0, PW, PH);
+  const ctx = pctx, PW = pcv.width, PH = pcv.height, L = 52, R = 62, T = 10, B = 32;
+  ctx.fillStyle = C.paper; ctx.fillRect(0, 0, PW, PH);
   const rmin = Math.max(0.65 * state.s, 0.3), rmax = 100;
   const lx0 = Math.log10(rmin), lx1 = Math.log10(rmax);
   const fns = [axisExact, axisApprox, bisExact, bisApprox, single];
@@ -395,45 +433,55 @@ function drawPlot() {
   const X = r => L + (Math.log10(r) - lx0) / (lx1 - lx0) * (PW - L - R);
   const Y = v => T + (ly1 - Math.log10(v)) / (ly1 - ly0) * (PH - T - B);
 
-  ctx.font = "8px 'Courier New'"; ctx.fillStyle = "rgba(160,100,50,0.6)";
-  ctx.strokeStyle = "rgba(130,75,30,0.22)"; ctx.lineWidth = 0.5;
+  ctx.font = `11px ${FONT}`; ctx.fillStyle = C.ink;
+  ctx.strokeStyle = C.gridline; ctx.lineWidth = 1;
   for (let e = Math.ceil(lx0); e <= lx1; e++) for (const m of [1, 2, 5]) {
     const r = m * 10 ** e; if (r < rmin || r > rmax) continue;
-    ctx.beginPath(); ctx.moveTo(X(r), T); ctx.lineTo(X(r), PH - B); ctx.stroke();
-    ctx.textAlign = "center"; ctx.fillText(String(+r.toPrecision(2)), X(r), PH - B + 11);
+    ctx.beginPath(); ctx.moveTo(crisp(X(r)), T); ctx.lineTo(crisp(X(r)), PH - B); ctx.stroke();
+    ctx.textAlign = "center"; ctx.fillText(String(+r.toPrecision(2)), X(r), PH - B + 13);
   }
-  if (rmin < 1) { ctx.textAlign = "center"; ctx.fillText(rmin.toFixed(1), X(rmin), PH - B + 11); }
+  if (rmin < 1) { ctx.textAlign = "center"; ctx.fillText(rmin.toFixed(1), X(rmin), PH - B + 13); }
   for (let e = ly0; e <= ly1; e++) {
-    ctx.beginPath(); ctx.moveTo(L, Y(10 ** e)); ctx.lineTo(PW - R, Y(10 ** e)); ctx.stroke();
-    ctx.textAlign = "right"; ctx.fillText("1e" + e, L - 4, Y(10 ** e) + 3);
+    ctx.beginPath(); ctx.moveTo(L, crisp(Y(10 ** e))); ctx.lineTo(PW - R, crisp(Y(10 ** e))); ctx.stroke();
+    ctx.textAlign = "right"; ctx.fillText("1e" + e, L - 4, Y(10 ** e) + 4);
   }
-  ctx.textAlign = "center"; ctx.fillStyle = "rgba(200,165,110,0.6)";
-  ctx.fillText("r (cm)", (L + PW) / 2, PH - 6);
-  ctx.save(); ctx.translate(10, (T + PH - B) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("|E| (N/C)", 0, 0); ctx.restore();
+  ctx.textAlign = "center"; ctx.fillStyle = C.ink;
+  ctx.fillText("r (cm)", (L + PW - R) / 2, PH - 5);
+  ctx.save(); ctx.translate(11, (T + PH - B) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("|E| (N/C)", 0, 0); ctx.restore();
 
+  const ends = [];
   ctx.save(); ctx.beginPath(); ctx.rect(L, T, PW - L - R, PH - T - B); ctx.clip();
-  const curve = (fn, color, dash, w) => {
+  const curve = (fn, color, dash, w, label) => {
     ctx.strokeStyle = color; ctx.setLineDash(dash); ctx.lineWidth = w; ctx.beginPath();
-    let started = false;
+    let started = false, last = null;
     for (let i = 0; i <= 300; i++) {
       const r = 10 ** (lx0 + (lx1 - lx0) * i / 300), v = fn(r);
       if (!(v > 0) || !isFinite(v)) { started = false; continue; }
       const px = X(r), py = Math.max(-1000, Math.min(1000, Y(v)));
       if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+      if (py >= T && py <= PH - B) last = [px, py];
     }
     ctx.stroke(); ctx.setLineDash([]);
+    if (label && last) ends.push({ label, color, y: last[1] });
   };
-  curve(single, "#8a8a8a", [2, 4], 1);
-  curve(bisApprox, "#4c8cff", [5, 4], 1.2);
-  curve(axisApprox, "#ffa030", [5, 4], 1.2);
-  curve(bisExact, "#4c8cff", [], 2);
-  curve(axisExact, "#ffa030", [], 2);
+  curve(single, C.grey, [2, 3], 1.6, "kq/r\u00B2");
+  curve(bisApprox, C.accent, [6, 4], 1.4);
+  curve(axisApprox, C.red, [6, 4], 1.4);
+  curve(bisExact, C.accent, [], 2.2, "bisector");
+  curve(axisExact, C.red, [], 2.2, "axis");
   const f = netField(state.ox, state.oy), r = Math.hypot(state.ox, state.oy);
   if (f && r > 0) {
     const m = Math.hypot(f.net[0], f.net[1]);
-    if (m > 0 && r >= rmin) { ctx.fillStyle = "#ffd700"; ctx.beginPath(); ctx.arc(X(r), Y(m), 4.5, 0, 2 * Math.PI); ctx.fill(); }
+    if (m > 0 && r >= rmin) {
+      ctx.beginPath(); ctx.arc(X(r), Y(m), 5.5, 0, 2 * Math.PI);
+      ctx.fillStyle = C.ink; ctx.fill(); ctx.strokeStyle = C.paper; ctx.lineWidth = 2; ctx.stroke();
+    }
   }
   ctx.restore();
+  // Direct labels at the right end of each curve, nudged apart so they never overlap
+  ends.sort((a, b) => a.y - b.y);
+  for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 13) ends[k].y = ends[k - 1].y + 13;
+  for (const e of ends) haloText(ctx, e.label, PW - R + 4, Math.min(PH - B, e.y) + 4, e.color, `bold 11px ${FONT}`);
 }
 
 // ── Readout ──────────────────────────────────────────────────────────────────
@@ -447,16 +495,16 @@ function updateReadout() {
   $("qv").textContent = state.q.toFixed(1) + " nC";
   $("sv").textContent = state.s.toFixed(1) + " cm";
   $("scv").textContent = "1 cm = " + sci(nPerCm()) + " N/C";
-  { const lv = niceLevels(); $("vlev").textContent = `Contours at ±${sci(lv[0])} V up to ±${sci(lv[lv.length - 1])} V in 1–2–5 steps; dashed white = 0 V.`; }
+  { const lv = niceLevels(); $("vlev").textContent = `Contours at ±${sci(lv[0])} V up to ±${sci(lv[lv.length - 1])} V in 1–2–5 steps: solid red = +V, dashed blue = −V, dotted black = 0 V.`; }
   const f = netField(state.ox, state.oy), r = Math.hypot(state.ox, state.oy);
   const ro = $("ro");
   if (!f) { ro.innerHTML = "<tr><td>Observation point is on a charge — move it.</td></tr>"; $("where").textContent = ""; return; }
-  const row = (lbl, E, col) => `<tr><td style="color:${col}">${lbl}</td><td class="n">⟨${sci(E[0])}, ${sci(E[1])}⟩</td><td class="n">${sci(Math.hypot(E[0], E[1]))}</td></tr>`;
+  const row = (lbl, E, col) => `<tr><td style="color:${col};font-weight:700">${lbl}</td><td class="n">⟨${sci(E[0])}, ${sci(E[1])}⟩</td><td class="n">${sci(Math.hypot(E[0], E[1]))}</td></tr>`;
   ro.innerHTML =
     `<tr><td>obs</td><td class="n">⟨${state.ox.toFixed(2)}, ${state.oy.toFixed(2)}⟩ cm</td><td class="n">r = ${r.toFixed(2)} cm</td></tr>` +
-    `<tr><td></td><td class="n" style="color:rgba(200,165,110,0.5)">components (N/C)</td><td class="n" style="color:rgba(200,165,110,0.5)">|E| (N/C)</td></tr>` +
-    row("Ē₊", f.plus, "#ff6040") + row("Ē₋", f.minus, "#4c8cff") + row("Ē net", f.net, "#ffd700") +
-    `<tr><td style="color:#e8e8e8">V</td><td class="n" style="color:rgba(200,165,110,0.5)">potential (V = 0 far away)</td><td class="n">${sci(potential(state.ox, state.oy))} V</td></tr>`;
+    `<tr><td></td><td class="n h">components (N/C)</td><td class="n h">|E| (N/C)</td></tr>` +
+    row("Ē₊ (E+)", f.plus, C.red) + row("Ē₋ (E−)", f.minus, C.accent) + row("Ē net", f.net, C.ink) +
+    `<tr><td style="color:${C.ink}">V</td><td class="n h">potential (V = 0 far away)</td><td class="n">${sci(potential(state.ox, state.oy))} V</td></tr>`;
   const where = classify(), mag = Math.hypot(f.net[0], f.net[1]);
   let txt;
   if (where === "axis") {
@@ -464,7 +512,7 @@ function updateReadout() {
     txt = `On the AXIS (A). Shortcut 2kqs/r³ = ${sci(ap)} N/C vs exact ${sci(mag)} N/C → shortcut is ${Math.abs(d).toFixed(1)}% ${d < 0 ? "low" : "high"}. r/s = ${(r / state.s).toFixed(1)}. Ē points ${f.net[1] > 0 ? "along" : "against"} p.`;
   } else if (where === "bisector") {
     const ap = bisApprox(Math.abs(state.ox)), d = (ap - mag) / mag * 100;
-    txt = `On the PERPENDICULAR BISECTOR (B). Shortcut kqs/r³ = ${sci(ap)} N/C vs exact ${sci(mag)} N/C → shortcut is ${Math.abs(d).toFixed(1)}% ${d < 0 ? "low" : "high"}. r/s = ${(r / state.s).toFixed(1)}. Ē points ${f.net[1] < 0 ? "opposite" : "along"} p. V = 0 all along the bisector — it is an equipotential (dashed white line).`;
+    txt = `On the PERPENDICULAR BISECTOR (B). Shortcut kqs/r³ = ${sci(ap)} N/C vs exact ${sci(mag)} N/C → shortcut is ${Math.abs(d).toFixed(1)}% ${d < 0 ? "low" : "high"}. r/s = ${(r / state.s).toFixed(1)}. Ē points ${f.net[1] < 0 ? "opposite" : "along"} p. V = 0 all along the bisector — it is an equipotential (the dotted black 0 V line).`;
   } else {
     txt = "Anywhere else (G): no shortcut formula — only superposition of the two point-charge fields works here.";
   }
@@ -501,7 +549,10 @@ window.addEventListener("pointerup", () => { dragging = false; });
 
 // ── Predict, then check ──────────────────────────────────────────────────────
 function picked(name) { const el = document.querySelector(`input[name=${name}]:checked`); return el ? el.value : null; }
-function feedback(id, ok, html) { const fb = $(id); fb.className = "fb " + (ok ? "ok" : "no"); fb.innerHTML = html; }
+function feedback(id, ok, html) {
+  const fb = $(id); fb.className = "fb " + (ok ? "ok" : "no");
+  fb.innerHTML = html.replace(/^(✓ Right\.|✗ Not quite\.|Make a prediction first\.)/, '<span class="verdict">$1</span>');
+}
 
 $("c1").addEventListener("click", () => {
   const ans = picked("p1");
@@ -548,7 +599,7 @@ $("cv1").addEventListener("click", () => {
   const vs = [2, 7, 11].map(x => `V(${x} cm) = ${fmtV(potential(x, 0))}`).join(", ");
   feedback("fv1", ans === "b",
     (ans === "b" ? "✓ Right. " : "✗ Not quite. ") +
-    `${vs}. Every point on the bisector is the same distance from +q and −q, so kq/r and k(−q)/r cancel exactly: <b>V = 0</b> at any distance. That is why the bisector is the dashed white 0 V contour.`);
+    `${vs}. Every point on the bisector is the same distance from +q and −q, so kq/r and k(−q)/r cancel exactly: <b>V = 0</b> at any distance. That is why the bisector is the dotted black 0 V contour.`);
 });
 
 $("cv2").addEventListener("click", () => {
