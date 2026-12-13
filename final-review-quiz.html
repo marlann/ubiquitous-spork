@@ -5,38 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Final Review · Predict, then Check — PHYS-282</title>
 <style>
+  /* Palette from pedagogy-accessible.sty (M. Patterson), WCAG 2.1 AA.
+     Contrast ratios are checked in the PR; the smallest text pair is 5.0:1. */
+  :root {
+    --paper: #FFFFFF;     /* background */
+    --ink: #16202B;       /* body text            15.8:1 on paper */
+    --accent: #1F4E9C;    /* headings, links, UI   8.0:1 on paper */
+    --accent-dk: #163A75; /* primary button hover */
+    --teal: #0F6E63;      /* "right" verdict       5.5:1 on tintteal */
+    --red: #A32020;       /* "not quite" verdict */
+    --grey: #5A6570;      /* captions, tags        5.9:1 on paper */
+    --tintblue: #EEF3FA;  /* callout fill */
+    --tintteal: #E9F3F1;  /* "right" feedback fill */
+    --tintred: #FBEDED;   /* "not quite" feedback fill */
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0a0f1a; color: #c0a880; font-family: 'Courier New', monospace; min-height: 100vh; }
-  .bar { padding: 11px 18px; border-bottom: 1px solid rgba(255,140,30,0.18); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .bar h1 { font-weight: normal; font-size: 13px; color: #ffa030; letter-spacing: 3px; text-transform: uppercase; }
-  .bar span { font-size: 11px; color: rgba(200,170,130,0.45); }
-  .col { max-width: 860px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 11px; }
-  .card { background: rgba(255,140,30,0.04); border: 1px solid rgba(255,140,30,0.15); border-radius: 3px; padding: 12px; }
-  .card.head { border-color: rgba(255,215,0,0.35); }
-  .sh { margin: 0 0 10px; font-size: 9px; color: #ffa030; letter-spacing: 2.5px; text-transform: uppercase; }
-  .sh .tag { color: rgba(200,165,110,0.5); letter-spacing: 1.5px; }
-  .note { font-size: 10.5px; line-height: 1.7; color: rgba(200,165,110,0.7); margin-top: 6px; }
-  .note b, .q b { color: #ffd700; font-weight: normal; }
-  .q { font-size: 11.5px; line-height: 1.75; color: rgba(220,190,140,0.9); margin-bottom: 8px; }
-  .opts label { display: block; font-size: 11px; margin: 3px 0; cursor: pointer; line-height: 1.5; }
-  .opts input { margin-right: 6px; accent-color: #ffa030; }
-  .numrow { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
-  .numrow input { width: 220px; max-width: 70%; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,140,30,0.32); color: #ffd700; padding: 7px 9px; font-size: 13px; font-family: 'Courier New', monospace; border-radius: 2px; outline: none; }
-  .numrow input:focus { border-color: #ffa030; }
-  .unit { font-size: 11px; color: rgba(255,215,0,0.7); }
-  button { padding: 5px 9px; font-size: 10px; font-family: 'Courier New', monospace; letter-spacing: 0.8px; background: transparent; border: 1px solid rgba(255,140,30,0.35); color: #c09060; cursor: pointer; border-radius: 2px; }
-  button:hover { background: rgba(255,140,30,0.12); color: #ffa030; }
-  button.go { border-color: rgba(255,215,0,0.36); color: #ffd700; background: rgba(255,215,0,0.06); }
-  .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .fb { margin-top: 8px; padding: 8px 10px; font-size: 10.5px; line-height: 1.75; border-radius: 2px; display: none; }
-  .fb.ok { display: block; background: rgba(255,180,48,0.08); border: 1px solid rgba(255,180,48,0.3); color: #ffd27a; }
-  .fb.no { display: block; background: rgba(255,80,80,0.07); border: 1px solid rgba(255,80,80,0.3); color: #ff9a8a; }
-  .fb b { color: #fff0c0; font-weight: bold; }
-  .toc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .toc a { font-size: 9.5px; letter-spacing: 1px; color: #c09060; text-decoration: none; border: 1px solid rgba(255,140,30,0.25); padding: 3px 7px; border-radius: 2px; }
-  .toc a:hover { color: #ffa030; background: rgba(255,140,30,0.1); }
-  .score { font-size: 11px; color: #ffd700; letter-spacing: 1px; }
-  .foot { font-size: 9px; color: rgba(160,125,80,0.55); line-height: 1.8; padding: 0 2px 18px; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { background: var(--paper); color: var(--ink); font-family: "Fira Sans", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 100%; line-height: 1.6; min-height: 100vh; }
+  .bar { background: var(--ink); padding: 12px 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .bar h1 { font-size: 1.05rem; font-weight: 700; color: var(--paper); letter-spacing: 0.12em; text-transform: uppercase; }
+  .bar span { font-size: 0.9rem; color: var(--paper); }
+  .col { max-width: 860px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .card { background: var(--paper); border: 1px solid #7A8691; border-radius: 4px; padding: 14px 16px; }
+  .card.head { background: var(--tintblue); border: 2px solid var(--accent); }
+  .sh { margin: 0 0 8px; font-size: 0.85rem; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+  .sh .tag { color: var(--grey); font-weight: 400; letter-spacing: 0.02em; text-transform: none; }
+  .note { font-size: 0.95rem; color: var(--ink); margin-top: 8px; }
+  .note b, .q b { color: var(--ink); font-weight: 700; }
+  .q { font-size: 1.05rem; color: var(--ink); margin-bottom: 10px; }
+  fieldset.opts { border: 0; }
+  .opts label { display: flex; gap: 8px; align-items: flex-start; font-size: 1rem; margin: 5px 0; cursor: pointer; }
+  .opts input { margin-top: 0.35em; width: 1.05em; height: 1.05em; flex-shrink: 0; accent-color: var(--accent); }
+  .numrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .numrow input { width: 240px; max-width: 70%; background: var(--paper); border: 2px solid var(--grey); color: var(--ink); padding: 8px 10px; font-size: 1rem; font-family: inherit; border-radius: 3px; }
+  .unit { font-size: 1rem; font-weight: 700; color: var(--ink); }
+  button { padding: 7px 12px; font-size: 0.9rem; font-family: inherit; font-weight: 700; letter-spacing: 0.04em; background: var(--paper); border: 2px solid var(--accent); color: var(--accent); cursor: pointer; border-radius: 3px; }
+  button:hover { background: var(--tintblue); }
+  button.go { background: var(--accent); color: var(--paper); }
+  button.go:hover { background: var(--accent-dk); border-color: var(--accent-dk); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .fb { margin-top: 10px; padding: 10px 12px; font-size: 0.97rem; color: var(--ink); border-radius: 3px; display: none; }
+  .fb.ok { display: block; background: var(--tintteal); border: 2px solid var(--teal); border-left-width: 6px; }
+  .fb.no { display: block; background: var(--tintred); border: 2px solid var(--red); border-left-width: 6px; }
+  .fb .verdict { font-weight: 700; }
+  .fb.ok .verdict { color: var(--teal); }
+  .fb.no .verdict { color: var(--red); }
+  .fb b { color: var(--ink); font-weight: 700; }
+  .toc { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; }
+  .toc a { font-size: 0.85rem; color: var(--accent); text-decoration: underline; }
+  .toc a:hover { text-decoration-thickness: 2px; }
+  .score { font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+  .foot { font-size: 0.85rem; color: var(--grey); padding: 0 2px 20px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -46,16 +68,16 @@
 </div>
 <div class="col">
   <div class="card head">
-    <p class="sh" style="color:#ffd700">00 · How this works</p>
+    <h2 class="sh">00 · How this works</h2>
     <p class="note" style="margin-top:0">For every question, <b>commit to a prediction first</b> (jot it down with one sentence of reasoning), then press CHECK. You get the answer and a short explanation right away. Numerical answers: type a number in the units shown. Scientific notation works (3.2e-5, 3.2×10^-5). Answers within 2% count as right, and the sign matters. Press NEW NUMBERS on a question to practice it again with different values.</p>
     <p class="note">Your numbers are version <b id="seed"></b>. To get this exact set again (for example, to ask about a question in office hours), add <b id="seedq"></b> to the end of the page address.</p>
     <div class="btns">
       <button class="go" id="newAll">↻ NEW NUMBERS FOR EVERY QUESTION</button>
-      <span class="score" id="score" style="align-self:center;margin-left:8px"></span>
+      <span class="score" id="score" role="status" style="align-self:center;margin-left:8px"></span>
     </div>
-    <div class="toc" id="toc"></div>
+    <nav class="toc" id="toc" aria-label="Jump to a question"></nav>
   </div>
-  <div id="quiz" style="display:flex;flex-direction:column;gap:11px"></div>
+  <main id="quiz" style="display:flex;flex-direction:column;gap:14px"></main>
   <div class="foot">Constants: 1/4πε₀ = 8.99 × 10⁹ N·m²/C² · ε₀ = 8.85 × 10⁻¹² C²/(N·m²) · μ₀/4π = 1 × 10⁻⁷ T·m/A · e = 1.602 × 10⁻¹⁹ C · m<sub>p</sub> = 1.673 × 10⁻²⁷ kg. Conventions follow Matter &amp; Interactions: r̄ points from source to observation location, ΔV = −∫Ē·dl̄, Φ<sub>el</sub> = ∮Ē·n̂ dA = Σq<sub>inside</sub>/ε₀, ∮B̄·dl̄ = μ₀ΣI<sub>inside</sub>, emf = −dΦ<sub>mag</sub>/dt. Companion pages: Gauss's law lab, Ampère's law lab, electric dipole lab.</div>
 </div>
 
@@ -389,19 +411,19 @@ if (typeof document !== "undefined") {
   function cardHtml(i) {
     const q = QUESTIONS[i], inst = st[i].inst;
     const body = inst.type === "mc"
-      ? `<div class="opts">${inst.options.map(o => `<label><input type="radio" name="a${i}" value="${o.k}"> ${o.t}</label>`).join("")}</div>`
-      : `<div class="numrow"><input type="text" id="in${i}" data-i="${i}" placeholder="your prediction…" autocomplete="off" inputmode="decimal"><span class="unit">${inst.unit}</span></div>`;
-    return `<p class="sh">${num2(i)} · ${q.topic} <span class="tag">· ${q.tag}</span></p>
+      ? `<fieldset class="opts"><legend class="sr-only">Choose one answer for question ${i + 1}</legend>${inst.options.map(o => `<label><input type="radio" name="a${i}" value="${o.k}"> <span>${o.t}</span></label>`).join("")}</fieldset>`
+      : `<div class="numrow"><label class="sr-only" for="in${i}">Your prediction for question ${i + 1}, in ${inst.unit}</label><input type="text" id="in${i}" data-i="${i}" placeholder="your prediction" autocomplete="off" inputmode="decimal"><span class="unit">${inst.unit}</span></div>`;
+    return `<h2 class="sh">${num2(i)} · ${q.topic} <span class="tag">· ${q.tag}</span></h2>
       <p class="q">${inst.html}</p>${body}
-      <div class="btns"><button class="go" data-act="check" data-i="${i}">▶ CHECK</button>${q.random ? `<button data-act="new" data-i="${i}">↻ NEW NUMBERS</button>` : ""}</div>
-      <div class="fb" id="f${i}"></div>`;
+      <div class="btns"><button class="go" data-act="check" data-i="${i}">▶ CHECK</button>${q.random ? `<button data-act="new" data-i="${i}" aria-label="New numbers for question ${i + 1}">↻ NEW NUMBERS</button>` : ""}</div>
+      <div class="fb" id="f${i}" role="status" aria-live="polite"></div>`;
   }
 
   function renderCard(i) {
     st[i].inst = build(i, seed, st[i].ver);
     st[i].tried = false; st[i].firstOk = false;
     let el = $("Q" + i);
-    if (!el) { el = document.createElement("div"); el.className = "card"; el.id = "Q" + i; $("quiz").appendChild(el); }
+    if (!el) { el = document.createElement("section"); el.className = "card"; el.id = "Q" + i; el.setAttribute("aria-label", "Question " + (i + 1)); $("quiz").appendChild(el); }
     el.innerHTML = cardHtml(i);
   }
 
@@ -425,17 +447,17 @@ if (typeof document !== "undefined") {
     let ok, hint = "";
     if (inst.type === "mc") {
       const el = document.querySelector(`input[name=a${i}]:checked`);
-      if (!el) return feedback(i, false, "Make a prediction first.");
+      if (!el) return feedback(i, false, `<span class="verdict">Make a prediction first.</span>`);
       ok = el.value === inst.correct;
     } else {
       const raw = $("in" + i).value;
-      if (!raw.trim()) return feedback(i, false, "Make a prediction first.");
+      if (!raw.trim()) return feedback(i, false, `<span class="verdict">Make a prediction first.</span>`);
       const u = parseNum(raw);
-      if (!isFinite(u)) return feedback(i, false, "I couldn't read that as a number. Try a form like 0.0032, 3.2e-3, or 3.2×10^-3.");
+      if (!isFinite(u)) return feedback(i, false, `<span class="verdict">I couldn't read that as a number.</span> Try a form like 0.0032, 3.2e-3, or 3.2×10^-3.`);
       const g = grade(u, inst.answer); ok = g.ok; hint = g.hint;
     }
     if (!s.tried) { s.tried = true; s.firstOk = ok; updateScore(); }
-    feedback(i, ok, (ok ? "✓ Right. " : "✗ Not quite. ") + hint + inst.explain());
+    feedback(i, ok, `<span class="verdict">${ok ? "✓ Right." : "✗ Not quite."}</span> ` + hint + inst.explain());
   }
 
   $("quiz").addEventListener("click", e => {
@@ -451,7 +473,7 @@ if (typeof document !== "undefined") {
   $("newAll").addEventListener("click", () => {
     seed = 1 + Math.floor(Math.random() * 99999);
     renderAll();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const head = document.querySelector(".card.head"); if (head && head.scrollIntoView) head.scrollIntoView(); else if (window.scrollTo) window.scrollTo(0, 0);
   });
 
   $("toc").innerHTML = QUESTIONS.map((q, i) => `<a href="#Q${i}">${num2(i)} ${q.topic}</a>`).join("");
